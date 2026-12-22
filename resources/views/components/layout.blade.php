@@ -20,14 +20,13 @@
 
             <nav aria-label="Hoofdmenu" class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5">
                 <div class="flex flex-wrap gap-x-8 gap-y-1 font-display">
-                    <a href="#shop" class="py-2.5 no-underline">Shop</a>
-                    <a href="#eerste" class="py-2.5 no-underline">Eerste board</a>
-                    <a href="#spots" class="py-2.5 no-underline">Parken en spots</a>
-                    <a href="#team" class="py-2.5 no-underline">Team en skaters</a>
+                    <a href="{{ route('home') }}#shop" class="py-2.5 no-underline">Shop</a>
+                    <a href="{{ route('home') }}#eerste" class="py-2.5 no-underline">Eerste board</a>
+                    <a href="{{ route('home') }}#spots" class="py-2.5 no-underline">Parken en spots</a>
+                    <a href="{{ route('home') }}#team" class="py-2.5 no-underline">Team en skaters</a>
+                    <a href="{{ route('brands.index') }}" class="py-2.5 no-underline">Merken</a>
                 </div>
-                <a href="#shop" class="rounded-full bg-accent px-5.5 py-2.5 font-semibold text-ink no-underline hover:text-ink">
-                    Winkelmand (0)
-                </a>
+                <livewire:cart-count />
             </nav>
         </header>
 

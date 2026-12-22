@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'mollie' => [
+        // Test keys start with test_. Get one from the Mollie dashboard; never commit it.
+        'key' => env('MOLLIE_KEY'),
+    ],
+
 ];

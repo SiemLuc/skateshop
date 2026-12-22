@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
@@ -89,20 +90,69 @@ class CatalogSeeder extends Seeder
         ],
     ];
 
+    /** Size question per category, from the design. Categories without sizes have none. */
+    private const SIZE_QUESTIONS = [
+        'Decks' => 'Welke maat rij je?',
+        'Complete' => 'Welke maat zoek je?',
+        'Trucks' => 'Welke asbreedte zoek je?',
+        'Wielen' => 'Welke wielmaat zoek je?',
+        'Kleding' => 'Welke maat draag je?',
+        'Schoenen' => 'Welke schoenmaat heb je?',
+        'Bescherming' => 'Welke maat zoek je?',
+    ];
+
+    /** Shown straight away; other sizes go behind "Andere maten". */
+    private const FEATURED_SIZES = [
+        'Decks' => ['7.75', '8.0', '8.125', '8.25', '8.5'],
+    ];
+
+    private const BROWSE_LABELS = [
+        'Decks' => 'Alle decks bekijken',
+        'Complete' => 'Alle complete boards bekijken',
+        'Trucks' => 'Alle trucks bekijken',
+        'Wielen' => 'Alle wielen bekijken',
+        'Lagers' => 'Alle lagers bekijken',
+        'Griptape' => 'Alle griptape bekijken',
+        'Kleding' => 'Alle kleding bekijken',
+        'Schoenen' => 'Alle schoenen bekijken',
+        'Accessoires' => 'Alle accessoires bekijken',
+        'Tools' => 'Alle tools bekijken',
+        'Bescherming' => 'Alle bescherming bekijken',
+    ];
+
     public function run(): void
     {
+        // Placeholder brands until the owner says which brands they stock. Products are spread over them.
+        $brands = collect(['[Merk A]', '[Merk B]', '[Merk C]'])->map(
+            fn (string $name) => Brand::updateOrCreate(['slug' => Str::slug($name)], ['name' => $name]),
+        );
+        $productNumber = 0;
+
         $position = 1;
 
         foreach (self::CATALOG as $categoryName => $products) {
             $category = Category::updateOrCreate(
                 ['slug' => Str::slug($categoryName)],
-                ['name' => $categoryName, 'position' => $position++],
+                [
+                    'name' => $categoryName,
+                    'position' => $position++,
+                    'size_question' => self::SIZE_QUESTIONS[$categoryName] ?? null,
+                    'featured_sizes' => self::FEATURED_SIZES[$categoryName] ?? null,
+                    'browse_label' => self::BROWSE_LABELS[$categoryName],
+                ],
             );
 
             foreach ($products as [$name, $euros, $sizes]) {
                 $product = Product::updateOrCreate(
                     ['slug' => $this->productSlug($name, $category)],
-                    ['category_id' => $category->id, 'name' => $name, 'price_cents' => $euros * 100],
+                    [
+                        'category_id' => $category->id,
+                        'brand_id' => $brands[$productNumber++ % $brands->count()]->id,
+                        'name' => $name,
+                        'price_cents' => $euros * 100,
+                        // Drawings exported from the design, in public/images/products.
+                        'image' => "images/products/{$category->slug}/".Str::slug($name).'.svg',
+                    ],
                 );
 
                 foreach ($this->parseSizes($sizes) as $size => $stock) {
