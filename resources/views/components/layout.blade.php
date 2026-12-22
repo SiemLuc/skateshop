@@ -17,9 +17,9 @@
             {{-- Phone: logo and cart share the first line, the links wrap below (order-3). --}}
             <nav aria-label="Hoofdmenu" class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
                 <a href="{{ route('home') }}" aria-label="Naar home" class="flex-none no-underline">
-                    <x-picture-slot class="h-8 w-33 rounded-lg font-display text-sm md:h-12 md:w-49">
+                    <x-shop-photo :file="config('shop.logo')" fit="object-contain" class="h-8 w-33 rounded-lg font-display text-sm md:h-12 md:w-49">
                         [Logo]
-                    </x-picture-slot>
+                    </x-shop-photo>
                 </a>
 
                 <div class="order-3 flex w-full gap-x-5 overflow-x-auto font-display text-lg whitespace-nowrap [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:gap-x-8">
@@ -52,8 +52,8 @@
                 </div>
 
                 <address class="text-muted not-italic">
-                    {{ config('shop.address') }}, {{ config('shop.city') }}<br>
-                    {{ config('shop.opening_hours') }}
+                    {{ config('shop.address') }}<br>
+                    {{ config('shop.postal_code') }}
                 </address>
             </div>
         </footer>

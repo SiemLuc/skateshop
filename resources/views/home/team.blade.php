@@ -8,7 +8,9 @@
         <div class="grid flex-[1_1_320px] grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-8 text-center">
             @foreach (config('shop.team') as $owner)
                 <div>
-                    <x-picture-slot class="aspect-square w-full rounded-full">Foto eigenaar</x-picture-slot>
+                    <x-shop-photo :file="$owner['photo'] ?? null" :alt="$owner['name']" class="aspect-square w-full rounded-full">
+                        Foto eigenaar
+                    </x-shop-photo>
                     <p class="mt-4.5 text-xl font-semibold">{{ $owner['name'] }}</p>
                     <p class="text-muted">{{ $owner['role'] }}</p>
                 </div>
@@ -21,9 +23,13 @@
     <div class="mt-10 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-8 text-center">
         @foreach (config('shop.skaters') as $skater)
             <div>
-                <x-picture-slot class="aspect-square w-full rounded-full">Foto skater</x-picture-slot>
+                <x-shop-photo :file="$skater['photo'] ?? null" :alt="$skater['name']" class="aspect-square w-full rounded-full">
+                    Foto skater
+                </x-shop-photo>
                 <p class="mt-4.5 text-xl font-semibold">{{ $skater['name'] }}</p>
-                <a href="{{ $skater['instagram'] }}">@instagram</a>
+                @if ($skater['instagram'] ?? null)
+                    <a href="https://www.instagram.com/{{ $skater['instagram'] }}/" target="_blank" rel="noopener">{{ '@'.$skater['instagram'] }}</a>
+                @endif
             </div>
         @endforeach
     </div>
