@@ -3,7 +3,41 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Colours and fonts from docs/ontwerp-homepage.html. The font variables come from @fonts (vite.config.ts). */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-russo-one), ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: #0e0e0d;
+    --color-surface: #1b1b19;
+    --color-raised: #262622;
+    --color-rail: #34342f;
+
+    --color-chalk: #e9e8e2;
+    --color-muted: #c9c8bd;
+    --color-faint: #a3a297;
+    --color-outline: #8b8a7e;
+
+    --color-accent: #d1d694;
+    --color-orange: #e2572b;
+    --color-blue: #2c4a52;
+}
+
+@layer base {
+    body {
+        @apply bg-ink font-sans text-lg leading-normal text-chalk;
+    }
+
+    a {
+        @apply text-chalk hover:text-accent;
+    }
+
+    button {
+        @apply cursor-pointer;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        @apply outline-2 outline-offset-3 outline-accent;
+    }
 }
