@@ -41,6 +41,14 @@ class CatalogPagesTest extends TestCase
             ->assertSee('In de winkelmand');
     }
 
+    public function test_product_page_shows_the_description_as_text(): void
+    {
+        Product::where('slug', 'bocht')->update(['description' => "Eerste regel\n<b>Tweede</b> regel"]);
+
+        $this->get('/product/bocht')
+            ->assertSee("Eerste regel\n&lt;b&gt;Tweede&lt;/b&gt; regel", escape: false);
+    }
+
     public function test_brand_pages_list_brands_and_their_products(): void
     {
         $brand = Brand::firstOrFail();

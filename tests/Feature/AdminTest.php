@@ -79,4 +79,64 @@ class AdminTest extends TestCase
         $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
         $this->assertSame(3, $variant->fresh()->stock);
     }
+
+    public function test_the_3d_fields_only_show_for_parts_drawn_by_the_3d_board(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $this->actingAs($this->admin());
+
+        $edit = fn (string $slug) => Livewire::test(EditProduct::class, ['record' => Product::where('slug', $slug)->firstOrFail()->getRouteKey()]);
+
+        $edit('standaard')->assertFormFieldVisible('look.color')->assertFormFieldVisible('look.silver')->assertFormFieldHidden('look.wide');
+        $edit('park-101a')->assertFormFieldVisible('look.wide')->assertFormFieldHidden('look.silver');
+        $edit('hoodie-bocht')->assertFormFieldHidden('look.color');
+        $edit('bocht')->assertFormFieldHidden('look.color');
+    }
+
+    public function test_editing_a_wheel_stores_its_look_and_description(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $this->actingAs($this->admin());
+        $wheel = Product::where('slug', 'zacht-78a')->firstOrFail();
+
+        Livewire::test(EditProduct::class, ['record' => $wheel->getRouteKey()])
+            ->fillForm(['look.color' => '#ff0000', 'look.wide' => true, 'description' => 'Zacht en groot.'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $wheel->refresh();
+        $this->assertSame('#ff0000', $wheel->look['color']);
+        $this->assertTrue($wheel->look['wide']);
+        $this->assertSame('Zacht en groot.', $wheel->description);
+    }
+
+    public function test_saving_a_product_without_3d_fields_keeps_its_look(): void
+    {
+        // Griptape has a look (drawn lines) that the form does not show. Saving must not wipe it.
+        $this->seed(CatalogSeeder::class);
+        $this->actingAs($this->admin());
+        $grip = Product::where('slug', 'grof')->firstOrFail();
+        $look = $grip->look;
+
+        Livewire::test(EditProduct::class, ['record' => $grip->getRouteKey()])
+            ->fillForm(['price_cents' => '11'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($look, $grip->fresh()->look);
+    }
+
+    public function test_a_truck_keeps_its_height_as_a_number(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $this->actingAs($this->admin());
+        $truck = Product::where('slug', 'laag')->firstOrFail();
+
+        Livewire::test(EditProduct::class, ['record' => $truck->getRouteKey()])
+            ->assertSchemaStateSet(['look.lift' => '-0.003'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(-0.003, $truck->fresh()->look['lift']);
+    }
 }

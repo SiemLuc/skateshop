@@ -17,6 +17,11 @@
 
             <p class="mt-2 font-display text-3xl text-accent">{{ $product->price }}</p>
 
+            @if ($product->description)
+                {{-- whitespace-pre-line keeps the line breaks typed in the admin, without allowing HTML. --}}
+                <p class="mt-4 max-w-[34em] whitespace-pre-line text-muted">{{ $product->description }}</p>
+            @endif
+
             <livewire:add-to-cart :product="$product" />
         </div>
     </div>

@@ -95,6 +95,22 @@ class CatalogSeeder extends Seeder
         ],
     ];
 
+    /** Sample description per category, from the product page in the design. */
+    private const DESCRIPTIONS = [
+        'Decks' => 'Zeven lagen esdoorn, zonder griptape en trucks. Kies een breedte die past bij je schoenmaat.',
+        'Complete' => 'Klaar om te rijden: deck, griptape, trucks, wielen en lagers zitten al op elkaar.',
+        'Trucks' => 'Per stuk. Voor een compleet board heb je er twee nodig. Kies een asbreedte die past bij je deck.',
+        'Wielen' => 'Set van vier wielen, zonder lagers.',
+        'Lagers' => 'Set van acht, genoeg voor vier wielen.',
+        'Bolts' => 'Set van acht met moeren, om je trucks aan je deck vast te zetten.',
+        'Griptape' => 'Eén vel, genoeg voor een deck. Wij plakken hem er in de winkel graag op.',
+        'Kleding' => 'Twijfel je over de maat? Kom passen in de winkel.',
+        'Schoenen' => 'Twijfel je over de maat? Kom passen in de winkel.',
+        'Accessoires' => 'Eén maat.',
+        'Tools' => 'Handig om in je tas te hebben.',
+        'Bescherming' => 'Kom passen in de winkel, want bescherming werkt alleen als het goed zit.',
+    ];
+
     /**
      * How a part looks on the 3D board, from the design. "Category/Product name" => look.
      * Decks need none: the 3D board reads the deck from its photo.
@@ -182,6 +198,7 @@ class CatalogSeeder extends Seeder
                         'category_id' => $category->id,
                         'brand_id' => $brands[$productNumber++ % $brands->count()]->id,
                         'name' => $name,
+                        'description' => self::DESCRIPTIONS[$categoryName] ?? null,
                         'price_cents' => $euros * 100,
                         'image' => $this->imagePath($name, $category),
                         'look' => self::LOOKS["{$categoryName}/{$name}"] ?? null,
