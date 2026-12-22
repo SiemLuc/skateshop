@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Cart\Cart;
 use App\Livewire\BoardBuilder;
 use App\Models\Product;
 use Database\Seeders\CatalogSeeder;
@@ -36,7 +37,7 @@ class BoardBuilderTest extends TestCase
 
         $this->assertSame(
             ['Bocht, 8.25', 'Zwart', '2 × Standaard, 144', 'Park 101A, 54', 'Basis', 'Zwart'],
-            array_column($builder->instance()->lines, 'label'),
+            array_column($builder->instance()->lines(), 'label'),
         );
 
         // Trucks are sold per piece, so two of them: 65 + 8 + 2 × 35 + 38 + 15 + 5.
@@ -79,6 +80,91 @@ class BoardBuilderTest extends TestCase
         $builder = Livewire::test(BoardBuilder::class)->set('picks.decks', $hoodie->id);
 
         $this->assertNull($builder->instance()->chosen('decks'));
-        $this->assertNotContains('Hoodie Bocht, '.$hoodie->size, array_column($builder->instance()->lines, 'label'));
+        $this->assertNotContains('Hoodie Bocht, '.$hoodie->size, array_column($builder->instance()->lines(), 'label'));
+    }
+
+    public function test_trucks_follow_the_deck_width(): void
+    {
+        $builder = Livewire::test(BoardBuilder::class)->call('pickSize', '8.0');
+
+        $this->assertSame('139', $builder->instance()->chosen('trucks')->size);
+
+        $builder->call('openPart', 'trucks')->assertSee('Deze breedte past bij je deck van 8.0.');
+    }
+
+    public function test_it_says_when_the_trucks_do_not_fit_the_deck(): void
+    {
+        Livewire::test(BoardBuilder::class)
+            ->call('openPart', 'trucks')
+            ->call('pickSize', '149')
+            ->assertSee('Breder dan we aanraden. Bij een deck van 8.25 past 144.');
+    }
+
+    public function test_a_new_truck_starts_at_the_width_for_the_deck(): void
+    {
+        // Licht has 139 sold out, 144 and 149 in stock; the 8.25 deck wants 144.
+        $licht = Product::where('slug', 'licht')->firstOrFail();
+
+        $builder = Livewire::test(BoardBuilder::class)
+            ->call('openPart', 'trucks')
+            ->call('pickProduct', $licht->id);
+
+        $this->assertSame('144', $builder->instance()->chosen('trucks')->size);
+    }
+
+    public function test_the_whole_set_goes_in_the_cart_with_two_trucks(): void
+    {
+        Livewire::test(BoardBuilder::class)
+            ->call('addToCart')
+            ->assertDispatched('cart-updated')
+            ->assertRedirect(route('cart'));
+
+        $cart = app(Cart::class);
+        $this->assertSame(7, $cart->count());
+        $this->assertSame(2, $cart->quantityOf(Product::where('slug', 'standaard')->firstOrFail()->variants()->where('size', '144')->firstOrFail()));
+    }
+
+    public function test_nothing_goes_in_the_cart_when_a_part_ran_out(): void
+    {
+        $builder = Livewire::test(BoardBuilder::class);
+
+        // Only one truck left, but a board needs two.
+        $builder->instance()->chosen('trucks')->update(['stock' => 1]);
+
+        $builder->call('addToCart')
+            ->assertHasErrors('set')
+            ->assertNoRedirect();
+
+        $this->assertSame(0, app(Cart::class)->count());
+    }
+
+    public function test_two_help_answers_put_a_matching_set_on_the_board(): void
+    {
+        $builder = Livewire::test(BoardBuilder::class)
+            ->call('answer', 'shoe', '45 en groter')
+            ->assertSee('Kies nu waar je wilt rijden.')
+            ->call('answer', 'place', 'Op straat');
+
+        // Bocht has 8.5 sold out, so the first deck that has it: Coping.
+        $this->assertSame(
+            ['Coping, 8.5', 'Zwart', '2 × Standaard, 149', 'Straat 99A, 52', 'Basis', 'Zwart'],
+            array_column($builder->instance()->lines(), 'label'),
+        );
+        $builder->assertSee('We raden een deck van 8.5 aan, met trucks van 149 en Straat 99A wielen van 52 mm.');
+    }
+
+    public function test_changes_are_sent_to_the_3d_board(): void
+    {
+        $builder = Livewire::test(BoardBuilder::class);
+        $board = $builder->instance()->board();
+
+        $this->assertSame('/images/products/decks/bocht.webp', $board['deck']['photo']);
+        $this->assertSame(8.25, $board['deck']['inch']);
+        $this->assertSame(144.0, $board['truck']['mm']);
+        $this->assertTrue($board['truck']['silver']);
+
+        $builder->call('pickSize', '8.0')
+            ->assertDispatched('board-changed', fn ($event, $params) => (float) $params['board']['deck']['inch'] === 8.0
+                && (float) $params['board']['truck']['mm'] === 139.0);
     }
 }

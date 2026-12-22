@@ -95,6 +95,33 @@ class CatalogSeeder extends Seeder
         ],
     ];
 
+    /**
+     * How a part looks on the 3D board, from the design. "Category/Product name" => look.
+     * Decks need none: the 3D board reads the deck from its photo.
+     * Griptape parts are SVG paths drawn on the sheet (d, fill f, stroke s, stroke width sw).
+     */
+    private const LOOKS = [
+        'Griptape/Zwart' => ['parts' => []],
+        'Griptape/Bocht' => ['parts' => [['d' => 'M64 70 C110 70 136 96 136 140', 'f' => 'none', 's' => '#d1d694', 'sw' => 12]]],
+        'Griptape/Streep' => ['parts' => [['d' => 'M64 92 H136 M64 110 H136', 'f' => 'none', 's' => '#e2572b', 'sw' => 9]]],
+        'Griptape/Grof' => ['parts' => [['d' => 'M76 100 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 Z', 'f' => 'none', 's' => '#f0eee4', 'sw' => 8]], 'coarse' => true],
+        'Trucks/Standaard' => ['color' => '#b9bab2', 'silver' => true],
+        'Trucks/Laag' => ['color' => '#d1d694', 'lift' => -0.003],
+        'Trucks/Hoog' => ['color' => '#2c4a52', 'lift' => 0.004],
+        'Trucks/Licht' => ['color' => '#f0eee4'],
+        'Wielen/Park 101A' => ['color' => '#f0eee4'],
+        'Wielen/Straat 99A' => ['color' => '#d1d694'],
+        'Wielen/Cruiser 80A' => ['color' => '#c9781a', 'clear' => true, 'wide' => true],
+        'Wielen/Zacht 78A' => ['color' => '#2c4a52'],
+        'Lagers/Basis' => ['color' => '#e2572b'],
+        'Lagers/Snel' => ['color' => '#d1d694'],
+        'Lagers/Keramisch' => ['color' => '#f0eee4'],
+        'Bolts/Zwart' => ['color' => '#1b1b1c'],
+        'Bolts/Independent rood/zwart' => ['color' => '#c4261d'],
+        'Bolts/Independent goud/zwart' => ['color' => '#e8b447', 'shiny' => true],
+        'Bolts/Independent zilver' => ['color' => '#d3d6da', 'shiny' => true, 'shaft' => '#c9ccd0'],
+    ];
+
     /** Size question per category, from the design. Categories without sizes have none. */
     private const SIZE_QUESTIONS = [
         'Decks' => 'Welke maat rij je?',
@@ -157,6 +184,7 @@ class CatalogSeeder extends Seeder
                         'name' => $name,
                         'price_cents' => $euros * 100,
                         'image' => $this->imagePath($name, $category),
+                        'look' => self::LOOKS["{$categoryName}/{$name}"] ?? null,
                     ],
                 );
 

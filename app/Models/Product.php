@@ -10,13 +10,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['category_id', 'brand_id', 'name', 'slug', 'price_cents', 'image'])]
+#[Fillable(['category_id', 'brand_id', 'name', 'slug', 'price_cents', 'image', 'look'])]
 class Product extends Model
 {
     protected function casts(): array
     {
         return [
             'price_cents' => 'integer',
+            'look' => 'array',
         ];
     }
 
