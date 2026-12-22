@@ -143,4 +143,22 @@ class HomePageTest extends TestCase
             ->assertSee('href="https://www.instagram.com/een/"', escape: false)
             ->assertSee('Skater Twee');
     }
+
+    public function test_a_brand_list_in_config_replaces_the_one_from_the_database(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        config(['shop.brands' => ['Decks' => ['Eerste', 'Tweede']]]);
+
+        $this->get('/')
+            ->assertSee('Eerste')
+            ->assertSee('Tweede')
+            ->assertDontSee('[Merk A]');
+    }
+
+    public function test_the_team_intro_can_be_several_paragraphs(): void
+    {
+        config(['shop.team_intro' => ['Eerste alinea.', 'Tweede alinea.']]);
+
+        $this->get('/')->assertSeeInOrder(['>Eerste alinea.</p>', '>Tweede alinea.</p>'], escape: false);
+    }
 }

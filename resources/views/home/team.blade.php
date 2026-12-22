@@ -2,7 +2,10 @@
     <div class="flex flex-wrap items-center gap-x-8 gap-y-9">
         <div class="flex-[1_1_320px]">
             <h2 class="font-display text-[clamp(34px,4vw,52px)] leading-[1.05]">Ons team</h2>
-            <p class="mt-5 max-w-[26em] text-muted">{{ config('shop.team_intro') }}</p>
+            {{-- One paragraph or a list of them. --}}
+            @foreach ((array) config('shop.team_intro') as $paragraph)
+                <p class="{{ $loop->first ? 'mt-5' : 'mt-3.5' }} max-w-[30em] text-muted">{{ $paragraph }}</p>
+            @endforeach
         </div>
 
         <div class="grid flex-[1_1_320px] grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-8 text-center">

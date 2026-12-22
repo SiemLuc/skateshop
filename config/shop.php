@@ -71,6 +71,11 @@ $shop = [
         ],
     ],
 
+    // Null: the brands come from the products in the database.
+    // Or a list per kind of product: ['Decks' => ['Merk', ...], ...].
+    'brands' => null,
+
+    // A string, or a list of paragraphs.
     'team_intro' => "Met z'n tweeën runnen ze de winkel. [Korte tekst over hoe het begon en sinds wanneer.]",
 
     'team' => [
