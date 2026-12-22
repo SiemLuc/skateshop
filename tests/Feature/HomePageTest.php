@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
+use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,16 +25,21 @@ class HomePageTest extends TestCase
 
     public function test_it_shows_every_section_in_design_order(): void
     {
+        // The brands section only shows when there are products with a brand.
+        $this->seed(CatalogSeeder::class);
+
         $this->get('/')
             ->assertOk()
             ->assertSeeInOrder([
                 'Hoofdmenu',
                 'Skateshop in Eindhoven',
                 'Net aan de muur',
+                'Merken in de winkel',
                 'Zo bouw je je eerste board',
-                'Parken in Eindhoven',
+                'Parken en spots',
                 'Ons team',
                 'Onze skaters',
+                'Video’s',
                 '<footer',
             ], escape: false);
     }
@@ -39,7 +48,10 @@ class HomePageTest extends TestCase
     {
         config([
             'shop.address' => 'Teststraat 1',
-            'shop.parks' => [['name' => 'Testpark', 'x' => 1, 'y' => 1]],
+            'shop.spots' => [[
+                'label' => 'TP', 'name' => 'Testpark', 'kind' => 'Skatepark', 'text' => 'Tekst',
+                'address' => 'Parkweg 1', 'x' => 1, 'y' => 1, 'side' => 'start',
+            ]],
         ]);
 
         $this->get('/')
@@ -80,5 +92,55 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertDontSee('Foto van de winkel')
             ->assertSee(Storage::disk('public')->url('shop/winkel.png'));
+    }
+
+    public function test_each_spot_has_a_route_link(): void
+    {
+        $this->get('/')->assertSee(
+            'https://www.google.com/maps/search/?api=1&query='.rawurlencode('Piazza, Piazza 1, 5611 AE Eindhoven'),
+            escape: false,
+        );
+    }
+
+    public function test_brands_are_listed_under_the_categories_they_have_products_in(): void
+    {
+        $decks = Category::create(['name' => 'Decks', 'slug' => 'decks', 'position' => 1]);
+        $wheels = Category::create(['name' => 'Wielen', 'slug' => 'wielen', 'position' => 2]);
+        Category::create(['name' => 'Tools', 'slug' => 'tools', 'position' => 3]);
+
+        $deckBrand = Brand::create(['name' => 'Deckmerk', 'slug' => 'deckmerk']);
+        $both = Brand::create(['name' => 'Allesmerk', 'slug' => 'allesmerk']);
+
+        foreach ([[$decks, $deckBrand], [$decks, $both], [$wheels, $both], [$wheels, $both]] as $i => [$category, $brand]) {
+            Product::create([
+                'category_id' => $category->id, 'brand_id' => $brand->id,
+                'name' => "Product {$i}", 'slug' => "product-{$i}", 'price_cents' => 1000,
+            ]);
+        }
+
+        $html = $this->get('/')->getContent();
+        preg_match_all('#<dt[^>]*>(.+?)</dt>\s*<dd[^>]*>(.+?)</dd>#s', $html, $rows, PREG_SET_ORDER);
+
+        $listed = collect($rows)
+            ->filter(fn ($row) => in_array($row[1], ['Decks', 'Wielen', 'Tools'], true))
+            ->mapWithKeys(fn ($row) => [$row[1] => trim(preg_replace('/\s+/', ' ', strip_tags($row[2])))])
+            ->all();
+
+        // Sorted by name, each brand once per category, and Tools (no brands) left out.
+        $this->assertSame(['Decks' => 'Allesmerk, Deckmerk', 'Wielen' => 'Allesmerk'], $listed);
+    }
+
+    public function test_the_video_crew_is_folded_away_behind_a_button(): void
+    {
+        config(['shop.videos.featured.crew' => [
+            ['name' => 'Skater Een', 'instagram' => 'een'],
+            ['name' => 'Skater Twee', 'instagram' => null],
+        ]]);
+
+        $this->get('/')
+            ->assertSee('2 skaters in deze video')
+            ->assertSee('<ul id="crew" x-show="crew" x-cloak', escape: false)
+            ->assertSee('href="https://www.instagram.com/een/"', escape: false)
+            ->assertSee('Skater Twee');
     }
 }

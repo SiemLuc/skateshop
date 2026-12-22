@@ -20,15 +20,18 @@
 
     <h2 class="mt-24 font-display text-[clamp(34px,4vw,52px)] leading-[1.05]">Onze skaters</h2>
 
-    <div class="mt-10 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-8 text-center">
+    {{-- Three small circles per row, also on a phone. --}}
+    <div class="mt-8 grid grid-cols-[repeat(3,minmax(0,160px))] gap-[clamp(14px,3vw,36px)] text-center">
         @foreach (config('shop.skaters') as $skater)
             <div>
-                <x-shop-photo :file="$skater['photo'] ?? null" :alt="$skater['name']" class="aspect-square w-full rounded-full">
+                <x-shop-photo :file="$skater['photo'] ?? null" :alt="'Portret van '.$skater['name']"
+                              class="mx-auto aspect-square w-full max-w-35 rounded-full text-sm">
                     Foto skater
                 </x-shop-photo>
-                <p class="mt-4.5 text-xl font-semibold">{{ $skater['name'] }}</p>
+                <p class="mt-3 text-lg leading-[1.3] font-semibold">{{ $skater['name'] }}</p>
                 @if ($skater['instagram'] ?? null)
-                    <a href="https://www.instagram.com/{{ $skater['instagram'] }}/" target="_blank" rel="noopener">{{ '@'.$skater['instagram'] }}</a>
+                    <a href="https://www.instagram.com/{{ $skater['instagram'] }}/" target="_blank" rel="noopener"
+                       class="[overflow-wrap:anywhere]">{{ '@'.$skater['instagram'] }}</a>
                 @endif
             </div>
         @endforeach

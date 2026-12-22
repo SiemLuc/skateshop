@@ -34,11 +34,41 @@ $shop = [
         'Facebook' => '#facebook',
     ],
 
-    // x and y are positions on the sketch map (viewBox 0 0 700 460).
-    'parks' => [
-        ['name' => '[Naam park 1]', 'x' => 250, 'y' => 190],
-        ['name' => '[Naam park 2]', 'x' => 452, 'y' => 130],
-        ['name' => '[Naam park 3]', 'x' => 425, 'y' => 335],
+    // Public skate spots, from the design. x and y are positions on the sketch map
+    // (viewBox 0 0 700 460); side is where the label goes: start = right of the pin, end = left.
+    'spots' => [
+        [
+            'label' => 'SHP',
+            'name' => 'Stadhuisplein',
+            'kind' => 'Straatspot, buiten',
+            'text' => 'Het plein bij het stadhuis, midden in het centrum.',
+            'address' => 'Stadhuisplein 1, 5611 EM Eindhoven',
+            'x' => 491, 'y' => 237, 'side' => 'start',
+        ],
+        [
+            'label' => 'Area 51',
+            'name' => 'Area 51 skatepark',
+            'kind' => 'Skatepark, binnen',
+            'text' => 'Groot indoor skatepark op Strijp-S. Check hun site voor de openingstijden.',
+            'address' => 'Ketelhuisplein 18, 5617 AE Eindhoven',
+            'x' => 297, 'y' => 72, 'side' => 'start',
+        ],
+        [
+            'label' => 'Kasteellaan',
+            'name' => 'Skatepark Kasteellaan',
+            'kind' => 'Skatepark, buiten',
+            'text' => 'Buitenpark in het Messiaenpark.',
+            'address' => 'Kasteellaan 28, 5653 JT Eindhoven',
+            'x' => 209, 'y' => 388, 'side' => 'start',
+        ],
+        [
+            'label' => 'Piazza',
+            'name' => 'Piazza',
+            'kind' => 'Straatspot, buiten',
+            'text' => 'Flatground in het centrum, vooral voor de late avond.',
+            'address' => 'Piazza 1, 5611 AE Eindhoven',
+            'x' => 464, 'y' => 153, 'side' => 'end',
+        ],
     ],
 
     'team_intro' => "Met z'n tweeën runnen ze de winkel. [Korte tekst over hoe het begon en sinds wanneer.]",
@@ -53,6 +83,35 @@ $shop = [
         ['name' => '[Naam]', 'instagram' => null, 'photo' => null],
         ['name' => '[Naam]', 'instagram' => null, 'photo' => null],
         ['name' => '[Naam]', 'instagram' => null, 'photo' => null],
+    ],
+
+    // A url of null shows the text without a link.
+    'videos' => [
+        'featured' => [
+            'title' => '[Titel van de nieuwe video]',
+            'text' => '[Wie hem maakte en waar hij over gaat.]',
+            'url' => null,
+            'crew' => [
+                ['name' => '[Naam]', 'instagram' => null],
+                ['name' => '[Naam]', 'instagram' => null],
+                ['name' => '[Naam]', 'instagram' => null],
+            ],
+        ],
+        'film' => [
+            'title' => '[Titel van de shopfilm]',
+            'text' => '[Wie hem maakte, met wie en hoe lang.]',
+            'url' => null,
+            'all_url' => null,
+            'parts' => [
+                ['name' => '[Naam]', 'length' => '[0:00]', 'url' => null],
+                ['name' => '[Naam]', 'length' => '[0:00]', 'url' => null],
+                ['name' => '[Naam]', 'length' => '[0:00]', 'url' => null],
+            ],
+        ],
+        'more' => [
+            ['title' => '[Titel video]', 'url' => null],
+            ['title' => '[Titel video]', 'url' => null],
+        ],
     ],
 
     'sponsors' => ['Sponsor', 'Sponsor', 'Partner'],

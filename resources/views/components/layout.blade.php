@@ -27,6 +27,7 @@
                     <a href="{{ route('home') }}#eerste" class="py-2.5 no-underline">Eerste board</a>
                     <a href="{{ route('home') }}#spots" class="py-2.5 no-underline">Parken en spots</a>
                     <a href="{{ route('home') }}#team" class="py-2.5 no-underline">Team en skaters</a>
+                    <a href="{{ route('home') }}#videos" class="py-2.5 no-underline">Video’s</a>
                     <a href="{{ route('brands.index') }}" class="py-2.5 no-underline">Merken</a>
                 </div>
                 <livewire:cart-count />

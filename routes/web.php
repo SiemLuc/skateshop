@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/categorie/{category}', [CatalogController::class, 'category'])->name('categories.show');
 Route::get('/product/{product}', [CatalogController::class, 'product'])->name('products.show');
