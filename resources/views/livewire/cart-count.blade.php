@@ -1,3 +1,3 @@
-<a href="{{ route('cart') }}" class="rounded-full bg-accent px-5.5 py-2.5 font-semibold text-ink no-underline hover:text-ink">
+<a href="{{ route('cart') }}" class="inline-flex min-h-11.5 items-center rounded-full bg-accent px-6.5 font-semibold whitespace-nowrap text-ink no-underline hover:text-ink">
     Winkelmand ({{ $count }})
 </a>

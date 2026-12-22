@@ -14,12 +14,15 @@
     </head>
     <body class="min-h-screen">
         <header class="mx-auto max-w-[1280px] px-5 sm:px-10">
-            <x-picture-slot class="aspect-[1200/290] w-full rounded-b-[28px] bg-[#171716] font-display text-2xl sm:text-[32px]">
-                Hier het logo
-            </x-picture-slot>
+            {{-- Phone: logo and cart share the first line, the links wrap below (order-3). --}}
+            <nav aria-label="Hoofdmenu" class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
+                <a href="{{ route('home') }}" aria-label="Naar home" class="flex-none no-underline">
+                    <x-picture-slot class="h-8 w-33 rounded-lg font-display text-sm md:h-12 md:w-49">
+                        [Logo]
+                    </x-picture-slot>
+                </a>
 
-            <nav aria-label="Hoofdmenu" class="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5">
-                <div class="flex flex-wrap gap-x-8 gap-y-1 font-display">
+                <div class="order-3 flex w-full gap-x-5 overflow-x-auto font-display text-lg whitespace-nowrap [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:gap-x-8">
                     <a href="{{ route('home') }}#shop" class="py-2.5 no-underline">Shop</a>
                     <a href="{{ route('home') }}#eerste" class="py-2.5 no-underline">Eerste board</a>
                     <a href="{{ route('home') }}#spots" class="py-2.5 no-underline">Parken en spots</a>
