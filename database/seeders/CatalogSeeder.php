@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Sample catalog from docs/ontwerp-homepage.html (SHOP).
+ * Sample catalog from the design (SHOP).
  *
  * Sizes are written like in the design: a trailing "x" means sold out.
  * An empty size string means the product has no sizes.
@@ -42,13 +42,19 @@ class CatalogSeeder extends Seeder
         'Wielen' => [
             ['Park 101A', 38, '51 52 53x 54'],
             ['Straat 99A', 38, '52 53 54'],
-            ['Conisch', 42, '54 56 58x'],
+            ['Cruiser 80A', 42, '58 60 65x'],
             ['Zacht 78A', 35, '56 60'],
         ],
         'Lagers' => [
             ['Basis', 15, ''],
             ['Snel', 25, ''],
             ['Keramisch', 70, ''],
+        ],
+        'Bolts' => [
+            ['Zwart', 5, ''],
+            ['Independent rood/zwart', 7, ''],
+            ['Independent goud/zwart', 7, ''],
+            ['Independent zilver', 7, ''],
         ],
         'Griptape' => [
             ['Zwart', 8, ''],
@@ -78,7 +84,6 @@ class CatalogSeeder extends Seeder
         ],
         'Tools' => [
             ['T-tool', 12, ''],
-            ['Boutjes', 5, ''],
             ['Risers', 6, ''],
             ['Wax', 6, ''],
         ],
@@ -112,6 +117,7 @@ class CatalogSeeder extends Seeder
         'Trucks' => 'Alle trucks bekijken',
         'Wielen' => 'Alle wielen bekijken',
         'Lagers' => 'Alle lagers bekijken',
+        'Bolts' => 'Alle bolts bekijken',
         'Griptape' => 'Alle griptape bekijken',
         'Kleding' => 'Alle kleding bekijken',
         'Schoenen' => 'Alle schoenen bekijken',

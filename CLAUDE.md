@@ -19,7 +19,7 @@ staan onderin het script in `SHOP`.
 Secties, van boven naar beneden:
 1. Grote plek voor het logo, menu
 2. Foto van de winkel, adres, openingstijden, socials
-3. "Net aan de muur": 11 categorieën, maatfilter, producten aan een rail. Uitverkochte maten doorgestreept, producten zonder de gekozen maat vervagen
+3. "Net aan de muur": 12 categorieën, maatfilter, producten aan een rail. Uitverkochte maten doorgestreept, producten zonder de gekozen maat vervagen
 4. "Zo bouw je je eerste board": griptape, deck, trucks, wielen en lagers. Griptape en lagers zijn aparte onderdelen
 5. "Parken in Eindhoven": kaart en knoppen per park
 6. "Ons team" (de twee eigenaren) en "Onze skaters"

@@ -12,12 +12,12 @@ class CatalogSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_seeds_the_eleven_categories_in_wall_order(): void
+    public function test_it_seeds_the_twelve_categories_in_wall_order(): void
     {
         $this->seed(CatalogSeeder::class);
 
         $this->assertSame(
-            ['Decks', 'Complete', 'Trucks', 'Wielen', 'Lagers', 'Griptape', 'Kleding', 'Schoenen', 'Accessoires', 'Tools', 'Bescherming'],
+            ['Decks', 'Complete', 'Trucks', 'Wielen', 'Lagers', 'Bolts', 'Griptape', 'Kleding', 'Schoenen', 'Accessoires', 'Tools', 'Bescherming'],
             Category::orderBy('position')->pluck('name')->all(),
         );
     }
@@ -58,6 +58,6 @@ class CatalogSeederTest extends TestCase
         $this->seed(CatalogSeeder::class);
 
         $this->assertSame($counts, [Category::count(), Product::count()]);
-        $this->assertSame(46, Product::count());
+        $this->assertSame(49, Product::count());
     }
 }
