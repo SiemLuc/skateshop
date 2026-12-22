@@ -150,8 +150,7 @@ class CatalogSeeder extends Seeder
                         'brand_id' => $brands[$productNumber++ % $brands->count()]->id,
                         'name' => $name,
                         'price_cents' => $euros * 100,
-                        // Drawings exported from the design, in public/images/products.
-                        'image' => "images/products/{$category->slug}/".Str::slug($name).'.svg',
+                        'image' => $this->imagePath($name, $category),
                     ],
                 );
 
@@ -185,6 +184,17 @@ class CatalogSeeder extends Seeder
         }
 
         return $result;
+    }
+
+    /**
+     * Product photos live in public/images/products/{category}/{name}.webp.
+     * Products without a photo yet keep the drawing (.svg) from the old design.
+     */
+    private function imagePath(string $name, Category $category): string
+    {
+        $base = "images/products/{$category->slug}/".Str::slug($name);
+
+        return file_exists(public_path("{$base}.webp")) ? "{$base}.webp" : "{$base}.svg";
     }
 
     /**
