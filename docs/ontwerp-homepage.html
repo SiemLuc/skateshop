@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<!-- Ontwerpbron van de homepage. Niet los te openen: gebruik dit als voorbeeld voor opmaak, kleuren, teksten en voorbeelddata. -->
+<meta charset="utf-8">
+<title>De muur, homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Russo+One&display=swap">
+<style>
+body{margin:0;background:#0e0e0d}
+a{color:#e9e8e2}a:hover{color:#d1d694}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #d1d694;outline-offset:3px}
+</style>
+</helmet>
+<div style="background: #0e0e0d; color: #e9e8e2; font-family: Barlow, sans-serif; font-size: 18px; line-height: 1.5; min-height: 100%">
+
+<header style="max-width: 1280px; margin: 0 auto; padding: 0 40px; box-sizing: border-box">
+<div data-picture-slot="contain" style="width: 100%; aspect-ratio: 1200 / 290; background: #171716; color: #a3a297; display: flex; align-items: center; justify-content: center; font-family: 'Russo One', sans-serif; font-size: 32px; border-radius: 0 0 28px 28px">Hier het logo</div>
+<nav aria-label="Hoofdmenu" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding: 20px 0">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 32px; font-family: 'Russo One', sans-serif; font-size: 18px">
+<a href="#shop" style="text-decoration: none; padding: 10px 0">Shop</a>
+<a href="#eerste" style="text-decoration: none; padding: 10px 0">Eerste board</a>
+<a href="#spots" style="text-decoration: none; padding: 10px 0">Parken en spots</a>
+<a href="#team" style="text-decoration: none; padding: 10px 0">Team en skaters</a>
+</div>
+<a href="#shop" style="text-decoration: none; background: #d1d694; color: #0e0e0d; font-weight: 600; padding: 10px 22px; border-radius: 999px">Winkelmand (0)</a>
+</nav>
+</header>
+
+<main>
+<section aria-label="De winkel" style="max-width: 1280px; margin: 0 auto; padding: 12px 40px 72px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 36px 56px">
+<div data-picture-slot style="flex: 1.9 1 420px; min-width: 0; width: 100%; aspect-ratio: 16 / 9; background: #262622; color: #a3a297; border-radius: 28px; display: flex; align-items: center; justify-content: center; text-align: center">Foto van de winkel of de eigenaren</div>
+<div style="flex: 1 1 300px">
+<h1 style="margin: 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: clamp(36px, 3.8vw, 50px); line-height: 1.08">Skateshop in Eindhoven</h1>
+<p style="margin: 20px 0 28px; color: #c9c8bd">[Adres]<br>[Openingstijden]</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><a href="#instagram" target="_blank" rel="noopener" style="text-decoration: none; border: 1.5px solid #8b8a7e; font-weight: 600; padding: 11px 22px; border-radius: 999px">Instagram</a><a href="#facebook" target="_blank" rel="noopener" style="text-decoration: none; border: 1.5px solid #8b8a7e; font-weight: 600; padding: 11px 22px; border-radius: 999px">Facebook</a></div>
+</div>
+</section>
+
+<section id="shop" style="background: #1b1b19">
+<div style="max-width: 1280px; margin: 0 auto; padding: 72px 40px 80px; box-sizing: border-box">
+<h2 style="margin: 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: clamp(40px, 5.6vw, 72px); line-height: 1">Net aan de muur</h2>
+<div role="group" aria-label="Soort product" style="display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 32px">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="11">
+<button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="min-height: 46px; padding: 0; border: 0; border-bottom: 4px solid {{ c.line }}; background: transparent; color: {{ c.fg }}; font-family: 'Russo One', sans-serif; font-size: 19px">{{ c.label }}</button>
+</sc-for>
+</div>
+<div style="min-height: 124px; margin-top: 28px">
+<sc-if value="{{ hasSizes }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; align-items: center">
+<span style="font-weight: 500">{{ sizeQuestion }}</span>
+</div>
+<div role="group" aria-label="Maat" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="14">
+<button onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" style="min-height: 46px; padding: 0 17px; border-radius: 999px; border: 1.5px solid {{ s.line }}; background: {{ s.bg }}; color: {{ s.fg }}; font-family: Barlow, sans-serif; font-weight: 600; font-size: 17px">{{ s.label }}</button>
+</sc-for>
+<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ toggleMore }}" aria-expanded="{{ more }}" style="min-height: 46px; padding: 0 12px; border: 0; background: transparent; color: #d1d694; font-family: Barlow, sans-serif; font-weight: 600; font-size: 17px; text-decoration: underline; text-underline-offset: 4px">{{ moreLabel }}</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<div style="margin-top: 32px; border-top: 10px solid #34342f; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 48px 24px">
+<sc-for list="{{ items }}" as="d" hint-placeholder-count="5">
+<article style="display: flex; flex-direction: column; align-items: center; text-align: center; opacity: {{ d.fade }}; transition: opacity .2s">
+<div aria-hidden="true" style="width: 4px; height: 28px; background: #34342f"></div>
+<svg viewBox="{{ d.box }}" width="{{ d.w }}" height="{{ d.h }}" role="img" aria-label="{{ d.name }}" style="display: block; border-radius: {{ d.round }}; background: {{ d.base }}">
+<sc-for list="{{ d.parts }}" as="q" hint-placeholder-count="3"><path d="{{ q.d }}" fill="{{ q.f }}" stroke="{{ q.s }}" stroke-width="{{ q.sw }}" stroke-linejoin="round" stroke-linecap="round"></path></sc-for>
+</svg>
+<h2 style="margin: 24px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 21px; line-height: 1.25">{{ d.name }}</h2>
+<p style="margin: 4px 0 10px; color: #d1d694; font-weight: 600">{{ d.price }}</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; font-weight: 500; font-size: 16px">
+<sc-for list="{{ d.stock }}" as="z" hint-placeholder-count="4">
+<sc-if value="{{ z.yes }}" hint-placeholder-val="{{ true }}"><span>{{ z.label }}</span></sc-if>
+<sc-if value="{{ z.no }}" hint-placeholder-val="{{ false }}"><s style="color: #96958a" aria-label="{{ z.aria }}">{{ z.label }}</s></sc-if>
+</sc-for>
+</div>
+</article>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; margin-top: 40px">
+<p aria-live="polite" style="margin: 0; color: #b9b8ad">{{ hint }}</p>
+<a href="#shop" style="font-weight: 600; padding: 10px 0">{{ allLink }}</a>
+</div>
+</div>
+</section>
+
+<section id="eerste" style="max-width: 1280px; margin: 0 auto; padding: 96px 40px 104px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; gap: 20px 64px; justify-content: space-between; align-items: flex-end">
+<h2 style="margin: 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: clamp(34px, 4vw, 52px); line-height: 1.05; max-width: 9em">Zo bouw je je eerste board</h2>
+<div style="flex: 0 1 400px"><p style="margin: 0 0 16px; color: #c9c8bd">Vijf onderdelen, plus boutjes om je trucks vast te zetten. Kom je er niet uit? Loop binnen, dan zetten we hem samen in elkaar.</p>
+<a href="#shop" style="display: inline-block; text-decoration: none; background: #d1d694; color: #0e0e0d; font-weight: 600; padding: 13px 26px; border-radius: 999px">Stel je board samen</a></div>
+</div>
+<svg viewBox="120 10 960 490" role="img" aria-label="Skateboard uit elkaar, van boven naar beneden: griptape, deck, trucks, wielen en lagers" style="display: block; width: 100%; max-width: 1040px; margin: 40px auto 0">
+<path d="M150 28 Q200 76 270 76 H930 Q1000 76 1050 28" fill="none" stroke="#6a6a60" stroke-width="14" stroke-linecap="round"></path>
+<path d="M150 28 Q200 76 270 76 H930 Q1000 76 1050 28" fill="none" stroke="#c9c8bd" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"></path>
+<path d="M150 94 Q200 142 270 142 H930 Q1000 142 1050 94" fill="none" stroke="#d1d694" stroke-width="26" stroke-linecap="round"></path>
+<g stroke="#6a6a60" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"><path d="M330 92 V122"></path><path d="M330 164 V198"></path><path d="M330 262 V286"></path><path d="M330 384 V412"></path></g>
+<path d="M262 208 h136 l-34 40 h-68 Z" fill="#e9e8e2" stroke="#e9e8e2" stroke-width="8" stroke-linejoin="round"></path>
+<circle cx="330" cy="336" r="44" fill="#e2572b"></circle><circle cx="330" cy="336" r="17" fill="#0e0e0d"></circle>
+<circle cx="330" cy="452" r="30" fill="none" stroke="#8fb0b5" stroke-width="9"></circle><circle cx="330" cy="452" r="19" fill="none" stroke="#e9e8e2" stroke-width="7" stroke-dasharray="7 7.9"></circle><circle cx="330" cy="452" r="9" fill="none" stroke="#8fb0b5" stroke-width="6"></circle>
+<g stroke="#6a6a60" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"><path d="M870 92 V122"></path><path d="M870 164 V198"></path><path d="M870 262 V286"></path><path d="M870 384 V412"></path></g>
+<path d="M802 208 h136 l-34 40 h-68 Z" fill="#e9e8e2" stroke="#e9e8e2" stroke-width="8" stroke-linejoin="round"></path>
+<circle cx="870" cy="336" r="44" fill="#e2572b"></circle><circle cx="870" cy="336" r="17" fill="#0e0e0d"></circle>
+<circle cx="870" cy="452" r="30" fill="none" stroke="#8fb0b5" stroke-width="9"></circle><circle cx="870" cy="452" r="19" fill="none" stroke="#e9e8e2" stroke-width="7" stroke-dasharray="7 7.9"></circle><circle cx="870" cy="452" r="9" fill="none" stroke="#8fb0b5" stroke-width="6"></circle>
+</svg>
+<ol style="list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 36px 32px">
+<li><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true" style="display: block"><rect x="3" y="6" width="58" height="32" rx="5" fill="#33332f" stroke="#6a6a60" stroke-width="2"></rect><g stroke="#c9c8bd" stroke-width="2.5" stroke-dasharray="0.5 7" stroke-linecap="round"><path d="M10 14 H56"></path><path d="M13 22 H56"></path><path d="M10 30 H56"></path></g></svg><h3 style="margin: 14px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.2; color: #c9c8bd">Griptape</h3><p style="margin: 6px 0 0; color: #c9c8bd">Schuurpapier voor bovenop je deck, zodat je schoenen grip hebben.</p></li>
+<li><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true" style="display: block"><path d="M5 12 Q12 28 22 28 H42 Q52 28 59 12" fill="none" stroke="#d1d694" stroke-width="8" stroke-linecap="round"></path></svg><h3 style="margin: 14px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.2; color: #d1d694">Deck</h3><p style="margin: 6px 0 0; color: #c9c8bd">De plank waar je op staat. Je schoenmaat helpt bij het kiezen van de breedte.</p></li>
+<li><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true" style="display: block"><path d="M16 10 H48 L39 24 H25 Z M6 32 H58" fill="#e9e8e2" stroke="#e9e8e2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"></path></svg><h3 style="margin: 14px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.2; color: #e9e8e2">Trucks</h3><p style="margin: 6px 0 0; color: #c9c8bd">De assen waarmee je stuurt. Neem ze ongeveer even breed als je deck.</p></li>
+<li><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true" style="display: block"><circle cx="22" cy="22" r="14" fill="none" stroke="#e2572b" stroke-width="12"></circle></svg><h3 style="margin: 14px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.2; color: #f08a63">Wielen</h3><p style="margin: 6px 0 0; color: #c9c8bd">Klein en hard voor straat en park, groter en zachter voor ruw asfalt.</p></li>
+<li><svg width="64" height="44" viewBox="0 0 64 44" aria-hidden="true" style="display: block"><circle cx="22" cy="22" r="18" fill="none" stroke="#8fb0b5" stroke-width="5"></circle><circle cx="22" cy="22" r="11.5" fill="none" stroke="#e9e8e2" stroke-width="4" stroke-dasharray="4 5"></circle><circle cx="22" cy="22" r="5" fill="none" stroke="#8fb0b5" stroke-width="4"></circle></svg><h3 style="margin: 14px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: 23px; line-height: 1.2; color: #8fb0b5">Lagers</h3><p style="margin: 6px 0 0; color: #c9c8bd">Zitten in je wielen en laten ze draaien. Twee per wiel, dus acht in totaal.</p></li>
+</ol>
+</section>
+
+<section id="spots" style="max-width: 1280px; margin: 0 auto; padding: 0 40px; box-sizing: border-box">
+<div style="background: #1b1b19; border-radius: 48px; overflow: hidden; display: flex; flex-wrap: wrap-reverse">
+<div style="flex: 1 1 320px; padding: 56px 48px; box-sizing: border-box">
+<h2 style="margin: 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.1">Parken in Eindhoven</h2>
+<p style="margin: 18px 0 28px; color: #c9c8bd">Kies een park en zie wat er staat, of er licht is en of het fijn is om te beginnen.</p>
+<div role="group" aria-label="Park" style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{ parks }}" as="k" hint-placeholder-count="3">
+<button onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1.5px solid {{ k.line }}; background: {{ k.bg }}; color: {{ k.fg }}; font-family: Barlow, sans-serif; font-weight: 600; font-size: 17px">{{ k.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1.4 1 420px; min-height: 420px; position: relative; background: #262622">
+<svg viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schets van een kaart met drie parken" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g fill="none" stroke="#3d3d37" stroke-linecap="round" stroke-width="16"><rect x="150" y="60" width="400" height="330" rx="150"></rect><path d="M-20 90 C140 120 220 220 350 225 S560 300 720 330"></path><path d="M370 -20 C330 90 360 160 350 225 S280 380 300 480"></path></g>
+<path d="M-20 380 C110 330 190 430 300 370 S470 280 540 360 S660 420 720 390" fill="none" stroke="#44626a" stroke-width="12"></path>
+<sc-for list="{{ parks }}" as="k" hint-placeholder-count="3"><g><circle cx="{{ k.x }}" cy="{{ k.y }}" r="{{ k.r }}" fill="{{ k.pin }}"></circle><circle cx="{{ k.x }}" cy="{{ k.y }}" r="{{ k.dot }}" fill="#0e0e0d"></circle></g></sc-for>
+</svg>
+</div>
+</div>
+</section>
+
+<section id="team" style="max-width: 1280px; margin: 0 auto; padding: 104px 40px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px 32px">
+<div style="flex: 1 1 320px"><h2 style="margin: 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: clamp(34px, 4vw, 52px); line-height: 1.05">Ons team</h2>
+<p style="margin: 20px 0 0; max-width: 26em; color: #c9c8bd">Met z'n tweeën runnen ze de winkel. [Korte tekst over hoe het begon en sinds wanneer.]</p></div>
+<div style="flex: 1 1 320px; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 32px; text-align: center">
+<div><div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: #262622; color: #a3a297; display: flex; align-items: center; justify-content: center">Foto eigenaar</div><p style="margin: 18px 0 0; font-weight: 600; font-size: 20px">[Naam]</p><p style="margin: 0; color: #c9c8bd">[Rol]</p></div>
+<div><div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: #262622; color: #a3a297; display: flex; align-items: center; justify-content: center">Foto eigenaar</div><p style="margin: 18px 0 0; font-weight: 600; font-size: 20px">[Naam]</p><p style="margin: 0; color: #c9c8bd">[Rol]</p></div>
+</div>
+</div>
+<h2 style="margin: 96px 0 0; font-family: 'Russo One', sans-serif; font-weight: 400; font-size: clamp(34px, 4vw, 52px); line-height: 1.05">Onze skaters</h2>
+<div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; text-align: center">
+<div><div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: #262622; color: #a3a297; display: flex; align-items: center; justify-content: center">Foto skater</div><p style="margin: 18px 0 0; font-weight: 600; font-size: 20px">[Naam]</p><a href="#team">@instagram</a></div>
+<div><div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: #262622; color: #a3a297; display: flex; align-items: center; justify-content: center">Foto skater</div><p style="margin: 18px 0 0; font-weight: 600; font-size: 20px">[Naam]</p><a href="#team">@instagram</a></div>
+<div><div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: #262622; color: #a3a297; display: flex; align-items: center; justify-content: center">Foto skater</div><p style="margin: 18px 0 0; font-weight: 600; font-size: 20px">[Naam]</p><a href="#team">@instagram</a></div>
+<div><div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: #262622; color: #a3a297; display: flex; align-items: center; justify-content: center">Foto skater</div><p style="margin: 18px 0 0; font-weight: 600; font-size: 20px">[Naam]</p><a href="#team">@instagram</a></div>
+</div>
+</section>
+</main>
+
+<footer style="border-top: 10px solid #34342f">
+<div style="max-width: 1280px; margin: 0 auto; padding: 44px 40px 56px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px 64px; justify-content: space-between">
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div data-picture-slot="contain" style="width: 140px; height: 64px; background: #1b1b19; color: #a3a297; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px">Sponsor</div>
+<div data-picture-slot="contain" style="width: 140px; height: 64px; background: #1b1b19; color: #a3a297; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px">Sponsor</div>
+<div data-picture-slot="contain" style="width: 140px; height: 64px; background: #1b1b19; color: #a3a297; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px">Partner</div>
+</div>
+<div style="display: flex; flex-direction: column; font-weight: 600"><a href="#instagram" target="_blank" rel="noopener" style="padding: 6px 0">Instagram</a><a href="#facebook" target="_blank" rel="noopener" style="padding: 6px 0">Facebook</a></div>
+<address style="font-style: normal; color: #c9c8bd">[Adres], Eindhoven<br>[Openingstijden]</address>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4830}}'>
+const K = '#0e0e0d', W = '#f0eee4', G = '#d1d694', O = '#e2572b', B = '#2c4a52', L = '#8a8f5a', S = '#b9bab2', D = '#55564e';
+const P = (d, f, s, sw) => ({ d, f: f || 'none', s: s || 'none', sw: sw || 0 });
+const C = (x, y, r) => 'M' + (x - r) + ' ' + y + ' a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0 Z';
+const BOLTS = [76, 100, 300, 324].map((y) => C(42, y, 3) + ' ' + C(62, y, 3)).join(' ');
+const deck = (name, price, sizes, base, a, ink, b, pop) => ({ name, price, sizes, base, round: '52px', box: '0 0 104 400', w: 104, h: 400, parts: [P(a, ink), P(b, pop), P(BOLTS, K)] });
+const it = (name, price, sizes, parts) => ({ name, price, sizes, base: 'transparent', round: '0', box: '0 0 200 200', w: 190, h: 190, parts });
+const complete = (name, price, sizes, c1, c2, c3) => ({ name, price, sizes, base: 'transparent', round: '0', box: '0 0 150 400', w: 150, h: 400, parts: [P('M75 48 V352', null, c1, 96), P('M27 180 H123 V220 H27 Z', c2), P('M20 90 H130 M20 310 H130', null, S, 9), P('M56 70 H94 V112 H56 Z M56 288 H94 V330 H56 Z', S), P('M14 78 V102 M136 78 V102 M14 298 V322 M136 298 V322', null, c3, 20)] });
+const truck = (name, price, sizes, c) => it(name, price, sizes, [P('M62 34 H138 V52 H62 Z', S), P('M86 54 H114 V76 H86 Z', O), P('M76 78 H124 L156 122 H44 Z', c, c, 8), P('M12 128 H188', null, S, 11)]);
+const wheel = (name, price, sizes, c1, c2) => it(name, price, sizes, [P(C(72, 108, 56), c2), P(C(118, 96, 64), c1), P(C(118, 96, 24), K), P(C(118, 96, 13), null, S, 6)]);
+const bearing = (name, price, c) => it(name, price, '', [P(C(100, 100, 66), null, S, 14), P(C(100, 100, 44), null, c, 18), P(C(100, 100, 24), null, S, 12)]);
+const grip = (name, price, parts) => it(name, price, '', [P('M62 10 H138 V190 H62 Z', '#2b2b28', D, 3), ...parts]);
+const TEE = 'M70 30 Q100 54 130 30 L178 56 L160 92 L144 84 V174 H56 V84 L40 92 L22 56 Z';
+const SLEEVES = 'M70 34 Q100 58 130 34 L164 52 L184 150 L160 156 L145 98 V178 H55 V98 L40 156 L16 150 L36 52 Z';
+const shoe = (name, price, sizes, c1, c2, high) => it(name, price, sizes, [P(high ? 'M26 142 V44 H74 V78 L116 114 Q156 116 176 142 Z' : 'M26 142 V84 Q50 94 70 78 L114 114 Q154 116 176 142 Z', c1, c1, 4), P('M72 140 L92 100 L106 110 L94 140 Z', c2), P('M24 142 H178 V158 H24 Z', W, W, 6)]);
+const helmet = (name, price, sizes, c) => it(name, price, sizes, [P('M32 118 Q32 42 100 42 Q168 42 168 118 Z', c, c, 6), P('M70 70 V88 M100 64 V86 M130 70 V88', null, K, 9), P('M44 124 L92 170 L156 124', null, S, 6)]);
+const SHOP = {
+  Decks: { q: 'Welke maat rij je?', common: ['7.75', '8.0', '8.125', '8.25', '8.5'], all: 'Alle decks bekijken', items: [
+    deck('Bocht', '€ 65', '8.0 8.06 8.125 8.25 8.5x', G, 'M0 130 C70 130 104 180 104 250 V290 C104 210 60 175 0 175 Z', K, 'M0 195 C45 195 70 225 70 275 V310 C70 260 40 235 0 235 Z', O),
+    deck('Coping', '€ 70', '8.25x 8.38 8.5 8.75', O, 'M0 140 H104 V160 H0 Z M0 180 H104 V200 H0 Z M0 220 H104 V240 H0 Z', W, C(52, 190, 45) + ' M32 190 a20 20 0 1 1 40 0 a20 20 0 1 1 -40 0 Z', K),
+    deck('Nachtbus', '€ 65', '7.75 8.0 8.18x 8.28', B, 'M20 130 H84 V170 H20 Z M20 180 H84 V220 H20 Z M20 230 H84 V270 H20 Z', W, 'M20 180 H50 V220 H20 Z', G),
+    deck('Stoeprand', '€ 60', '8.125 8.38x 8.62 9.0', W, 'M0 400 V280 L104 120 V400 Z', B, 'M0 250 L104 90 V112 L0 272 Z', O),
+    deck('Kiezel', '€ 70', '7.5 8.25 8.5 8.75x 10.0', L, C(32, 148, 21) + ' ' + C(74, 200, 20) + ' ' + C(34, 246, 23), K, C(76, 146, 12) + ' ' + C(28, 198, 12) + ' ' + C(78, 254, 13), W) ] },
+  Complete: { q: 'Welke maat zoek je?', all: 'Alle complete boards bekijken', items: [
+    complete('Starter', '€ 90', '7.75 8.0 8.25', G, K, W), complete('Bocht compleet', '€ 120', '8.0 8.25 8.5x', O, W, G), complete('Mini', '€ 80', '7.0 7.25x 7.5', B, G, O), complete('Cruiser', '€ 130', '8.5 9.0', W, O, B) ] },
+  Trucks: { q: 'Welke asbreedte zoek je?', all: 'Alle trucks bekijken', items: [
+    truck('Standaard', '€ 35', '139 144 149 159x', S), truck('Laag', '€ 38', '139 144x 149', G), truck('Hoog', '€ 38', '144 149 159 169', B), truck('Licht', '€ 45', '139x 144 149', W) ] },
+  Wielen: { q: 'Welke wielmaat zoek je?', all: 'Alle wielen bekijken', items: [
+    wheel('Park 101A', '€ 38', '51 52 53x 54', W, O), wheel('Straat 99A', '€ 38', '52 53 54', G, B), wheel('Conisch', '€ 42', '54 56 58x', O, W), wheel('Zacht 78A', '€ 35', '56 60', B, G) ] },
+  Lagers: { all: 'Alle lagers bekijken', items: [ bearing('Basis', '€ 15', O), bearing('Snel', '€ 25', G), bearing('Keramisch', '€ 70', W) ] },
+  Griptape: { all: 'Alle griptape bekijken', items: [ grip('Zwart', '€ 8', []), grip('Bocht', '€ 12', [P('M64 70 C110 70 136 96 136 140', null, G, 12)]), grip('Streep', '€ 12', [P('M64 92 H136 M64 110 H136', null, O, 9)]), grip('Grof', '€ 10', [P(C(100, 100, 24), null, W, 8)]) ] },
+  Kleding: { q: 'Welke maat draag je?', all: 'Alle kleding bekijken', items: [
+    it('Shirt Bocht', '€ 30', 'S M L XLx XXL', [P(TEE, B, B, 6), P('M76 134 Q124 130 126 88', null, G, 11)]),
+    it('Hoodie Bocht', '€ 65', 'S Mx L XL', [P(SLEEVES, L, L, 6), P('M70 44 Q70 10 100 10 Q130 10 130 44 Q100 68 70 44 Z', L, K, 4), P('M76 132 H124 L132 160 H68 Z', '#6d7246')]),
+    it('Longsleeve', '€ 38', 'M L XL', [P(SLEEVES, W, W, 6), P('M80 90 H120 M80 106 H120', null, O, 8)]),
+    it('Wijde broek', '€ 75', 'S M Lx XL', [P('M60 18 H140 L156 186 H112 L100 78 L88 186 H44 Z', D, D, 6), P('M60 24 H140', null, S, 5)]),
+    it('Jas', '€ 95', 'M L', [P(SLEEVES, O, O, 6), P('M100 50 V176', null, K, 5), P('M70 34 Q100 58 130 34', null, K, 9)]) ] },
+  Schoenen: { q: 'Welke schoenmaat heb je?', all: 'Alle schoenen bekijken', items: [
+    shoe('Laag zwart', '€ 80', '39 40 41 42x 43 44', D, G), shoe('Laag groen', '€ 85', '38 40 42 43', L, W), shoe('Hoog', '€ 90', '41x 42 43 45', B, O, true), shoe('Hoog oranje', '€ 90', '40 41 44 46', O, K, true) ] },
+  Accessoires: { all: 'Alle accessoires bekijken', items: [
+    it('Pet', '€ 30', '', [P('M40 114 Q42 54 100 54 Q154 54 156 114 Z', B, B, 4), P('M112 112 Q186 108 190 128 Q150 134 112 122 Z', G, G, 4)]),
+    it('Muts', '€ 25', '', [P('M50 112 Q50 38 100 38 Q150 38 150 112 Z', O), P('M44 108 H156 V144 H44 Z', W, W, 6)]),
+    it('Sokken', '€ 12', '', [P('M76 20 H118 V108 L162 144 Q166 176 134 176 L76 134 Z', W, W, 4), P('M76 38 H118 M76 56 H118', null, O, 8)]),
+    it('Rugzak', '€ 60', '', [P('M54 66 Q54 26 100 26 Q146 26 146 66 V178 H54 Z', L, L, 6), P('M70 108 H130 V160 H70 Z', '#6d7246', K, 3)]),
+    it('Riem', '€ 20', '', [P('M58 88 H188 V112 H58 Z', D), P('M22 78 H66 V122 H22 Z', null, S, 9)]) ] },
+  Tools: { all: 'Alle tools bekijken', items: [
+    it('T-tool', '€ 12', '', [P('M36 40 H164 V68 H114 V172 H86 V68 H36 Z', O, O, 8), P('M88 172 H112 V184 H88 Z', S)]),
+    it('Boutjes', '€ 5', '', [P('M50 44 V150 M84 44 V150 M118 44 V150 M152 44 V150', null, S, 9), P('M38 44 H62 M72 44 H96 M106 44 H130', null, S, 15), P('M140 44 H164', null, G, 15)]),
+    it('Risers', '€ 6', '', [P('M46 60 H154 V140 H46 Z', G, G, 14), P([[70, 78], [70, 122], [130, 78], [130, 122]].map((c) => C(c[0], c[1], 7)).join(' '), K)]),
+    it('Wax', '€ 6', '', [P('M40 84 L120 60 L166 88 V126 L86 154 L40 124 Z', W, W, 6), P('M40 84 L86 110 L166 88 M86 110 V154', null, S, 4)]) ] },
+  Bescherming: { q: 'Welke maat zoek je?', all: 'Alle bescherming bekijken', items: [
+    helmet('Helm groen', '€ 45', 'XS S M Lx', G), helmet('Helm zwart', '€ 45', 'S M L', D),
+    it('Kniebeschermers', '€ 35', 'S M L', [P('M56 26 H144 L136 176 H64 Z', D, D, 8), P('M70 66 Q100 46 130 66 V116 Q100 144 70 116 Z', O)]),
+    it('Polsbeschermers', '€ 25', 'Sx M L', [P('M68 22 H132 L140 178 H60 Z', B, B, 8), P('M60 58 H140 M58 146 H142', null, G, 12), P('M100 74 V130', null, S, 12)]) ] }
+};
+const parse = (t) => (t ? t.split(' ').map((x) => { const no = /[0-9SML]x$/.test(x); return { label: no ? x.slice(0, -1) : x, yes: !no, no }; }) : []);
+const ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const rank = (l) => (ORDER.includes(l) ? ORDER.indexOf(l) : parseFloat(l));
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 'Decks', size: 'Alles', more: false, park: 0 }; }
+  renderVals() {
+    const { cat, size, more } = this.state;
+    const sec = SHOP[cat], any = size === 'Alles';
+    const list = sec.items.map((p) => ({ ...p, stock: parse(p.sizes).map((z) => ({ ...z, aria: z.label + ' uitverkocht' })) }));
+    const all = [...new Set(list.flatMap((p) => p.stock.map((z) => z.label)))].sort((a, b) => rank(a) - rank(b));
+    const shown = sec.common && !more ? all.filter((l) => sec.common.includes(l) || l === size) : all;
+    const fits = (l) => l === size;
+    const ok = (p) => any || p.stock.some((z) => z.yes && fits(z.label));
+    const n = list.filter(ok).length;
+    const out = list.some((p) => p.stock.some((z) => z.no));
+    return {
+      items: list.map((p) => ({ ...p, fade: ok(p) ? 1 : 0.22 })),
+      parks: [['[Naam park 1]', 250, 190], ['[Naam park 2]', 452, 130], ['[Naam park 3]', 425, 335]].map(([label, x, y], i) => { const on = i === this.state.park; return { label, x, y, on, r: on ? 34 : 19, dot: on ? 11 : 0, pin: on ? '#d1d694' : '#e9e8e2', bg: on ? '#d1d694' : 'transparent', fg: on ? '#0e0e0d' : '#e9e8e2', line: on ? '#d1d694' : '#8b8a7e', pick: () => this.setState({ park: i }) }; }),
+      hasSizes: all.length > 0, sizeQuestion: sec.q || '', allLink: sec.all,
+      hint: any ? (out ? 'Doorgestreepte maten zijn uitverkocht.' : 'Alles op voorraad.') : n + ' van de ' + list.length + ' op voorraad in ' + size + '.',
+      cats: Object.keys(SHOP).map((l) => ({ label: l, on: l === cat, line: l === cat ? '#d1d694' : 'transparent', fg: l === cat ? '#e9e8e2' : '#a9a89d', pick: () => this.setState({ cat: l, size: 'Alles', more: false }) })),
+      hasMore: !!sec.common, more, moreLabel: more ? 'Minder maten' : 'Andere maten', toggleMore: () => this.setState({ more: !more }),
+      sizes: ['Alles', ...shown].map((l) => ({ label: l, on: l === size, bg: l === size ? '#d1d694' : 'transparent', fg: l === size ? '#0e0e0d' : '#e9e8e2', line: l === size ? '#d1d694' : '#6a6a60', pick: () => this.setState({ size: l }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
