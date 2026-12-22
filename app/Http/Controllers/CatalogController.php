@@ -13,7 +13,7 @@ class CatalogController extends Controller
     {
         return view('catalog.category', [
             'category' => $category,
-            'products' => $category->products()->with('variants')->orderBy('name')->get(),
+            'products' => $category->products()->with(['category', 'variants'])->orderBy('name')->get(),
         ]);
     }
 
@@ -35,7 +35,7 @@ class CatalogController extends Controller
     {
         return view('catalog.brand', [
             'brand' => $brand,
-            'products' => $brand->products()->with('variants')->orderBy('name')->get(),
+            'products' => $brand->products()->with(['category', 'variants'])->orderBy('name')->get(),
         ]);
     }
 }

@@ -4,7 +4,7 @@
     @if ($products->isEmpty())
         <p class="text-muted">Hier hangt nog niets.</p>
     @else
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-6 gap-y-12 border-t-10 border-rail">
+        <div class="wall grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-5 gap-y-10 rounded-[28px] px-6 pt-9 pb-8">
             @foreach ($products as $product)
                 <x-product-card :product="$product" />
             @endforeach

@@ -96,6 +96,15 @@ class WallTest extends TestCase
     }
 
     /** @return list<string> */
+    public function test_decks_hang_loose_and_other_products_are_square_photos(): void
+    {
+        $wall = Livewire::test(Wall::class);
+        $wall->assertSeeHtml('aspect-[1/2]')->assertDontSeeHtml('aspect-square');
+
+        $wall->call('pickCategory', 'kleding');
+        $wall->assertSeeHtml('aspect-square')->assertDontSeeHtml('aspect-[1/2]');
+    }
+
     private function fadedProducts(string $html): array
     {
         preg_match_all('/data-product="([^"]+)"\s+data-faded/', $html, $matches);

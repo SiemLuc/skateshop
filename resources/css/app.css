@@ -41,3 +41,8 @@
         @apply outline-2 outline-offset-3 outline-accent;
     }
 }
+
+/* The wooden wall behind the products. Lives in public/, so Vite leaves the URL alone. */
+@utility wall {
+    background: #1d1b17 url('/images/products/muur.webp') center / cover;
+}
