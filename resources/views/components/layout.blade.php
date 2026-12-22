@@ -24,7 +24,7 @@
 
                 <div class="order-3 flex w-full gap-x-5 overflow-x-auto font-display text-lg whitespace-nowrap [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:gap-x-8">
                     <a href="{{ route('home') }}#shop" class="py-2.5 no-underline">Shop</a>
-                    <a href="{{ route('home') }}#eerste" class="py-2.5 no-underline">Eerste board</a>
+                    <a href="{{ route('build') }}" class="py-2.5 no-underline">Bouw je board</a>
                     <a href="{{ route('home') }}#spots" class="py-2.5 no-underline">Parken en spots</a>
                     <a href="{{ route('home') }}#team" class="py-2.5 no-underline">Team en skaters</a>
                     <a href="{{ route('home') }}#videos" class="py-2.5 no-underline">Video’s</a>
