@@ -13,15 +13,15 @@ use App\Payments\PaymentStatus;
  */
 class SyncPayment
 {
-    public function __construct(private PaymentGateway $gateway) {}
-
     public function handle(Order $order): Order
     {
         if ($order->status !== OrderStatus::AwaitingPayment || ! $order->payment_id) {
             return $order;
         }
 
-        match ($this->gateway->status($order->payment_id)) {
+        // Asked for here, not in the constructor: a reservation must show without a Mollie key.
+        match (app(PaymentGateway::class)->status($order->payment_id)) {
+
             PaymentStatus::Paid => $order->update(['status' => OrderStatus::Paid]),
             PaymentStatus::Failed => $order->cancel(),
             PaymentStatus::Pending => null,

@@ -117,6 +117,21 @@ class OrderingTest extends TestCase
         $this->assertTrue($this->cart()->isEmpty());
     }
 
+    public function test_a_reservation_page_works_without_a_mollie_key(): void
+    {
+        // Use the real binding again, with no key, as on a shop that only reserves.
+        $this->app->forgetInstance(PaymentGateway::class);
+        config(['services.mollie.key' => null]);
+
+        $this->cart()->add($this->variant('bocht', '8.25'));
+        Livewire::test(Checkout::class)
+            ->set('name', 'Test Klant')
+            ->set('email', 'klant@example.com')
+            ->call('reserve');
+
+        $this->get(route('orders.show', Order::sole()))->assertOk();
+    }
+
     public function test_checkout_validates_the_customer(): void
     {
         $this->cart()->add($this->variant('bocht', '8.25'));
