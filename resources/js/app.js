@@ -7,56 +7,63 @@ document.addEventListener('alpine:init', () => {
      *
      * Livewire sends the chosen parts as a "board-changed" event; this passes them to board.set().
      */
-    window.Alpine.data('boardStage', (initial) => ({
-        board: null,
-        failed: false,
-        apart: false,
-        camera: 'schuin',
+    window.Alpine.data('boardStage', (initial) => {
+        // Not in the returned object on purpose: Alpine makes everything there reactive by
+        // wrapping it in a Proxy. A Three.js scene behind a Proxy renders very slowly or not at all.
+        let board = null;
 
-        async init() {
-            try {
-                const { Board3D } = await import('./board3d.js');
-                this.board = new Board3D(this.$refs.canvas);
-            } catch (error) {
-                // No WebGL (or the import failed): show the drawing instead. Choosing still works.
-                console.warn(error);
-                this.failed = true;
+        return {
+            failed: false,
+            apart: false,
+            camera: 'schuin',
 
-                return;
-            }
+            async init() {
+                try {
+                    const { Board3D } = await import('./board3d.js');
+                    board = new Board3D(this.$refs.canvas);
+                } catch (error) {
+                    // No WebGL (or the import failed): show the drawing instead. Choosing still works.
+                    console.warn(error);
+                    this.failed = true;
 
-            this.update(initial);
-            this.view(this.camera);
-        },
+                    return;
+                }
 
-        destroy() {
-            this.board?.dispose();
-        },
+                this.update(initial);
+                this.view(this.camera);
+            },
 
-        update(config) {
-            if (this.board && config) {
-                this.board.set(config);
-            }
-        },
+            destroy() {
+                board?.dispose();
+                board = null;
+            },
 
-        view(name) {
-            this.camera = name;
-            this.board?.view(name);
-        },
+            update(config) {
+                if (board && config) {
+                    // Livewire hands over a reactive copy; give Three.js plain data.
+                    board.set(JSON.parse(JSON.stringify(config)));
+                }
+            },
 
-        toggleApart() {
-            this.apart = ! this.apart;
+            view(name) {
+                this.camera = name;
+                board?.view(name);
+            },
 
-            // Close-ups don't work with the parts spread out.
-            if (['truck', 'wiel', 'bout'].includes(this.camera)) {
-                this.view('schuin');
-            }
+            toggleApart() {
+                this.apart = ! this.apart;
 
-            this.board?.explode(this.apart);
-        },
+                // Close-ups don't work with the parts spread out.
+                if (['truck', 'wiel', 'bout'].includes(this.camera)) {
+                    this.view('schuin');
+                }
 
-        zoom(factor) {
-            this.board?.zoom(factor);
-        },
-    }));
+                board?.explode(this.apart);
+            },
+
+            zoom(factor) {
+                board?.zoom(factor);
+            },
+        };
+    });
 });

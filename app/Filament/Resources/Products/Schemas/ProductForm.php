@@ -57,6 +57,13 @@ class ProductForm
                             ->step(0.01)
                             ->formatStateUsing(fn (?int $state) => $state === null ? null : $state / 100)
                             ->dehydrateStateUsing(fn ($state) => (int) round((float) $state * 100)),
+                        TextInput::make('pack_size')
+                            ->label('Stuks per verpakking')
+                            ->helperText('Trucks per set van twee: 2. Dan gaat er één in de winkelmand bij "Bouw je eigen board".')
+                            ->integer()
+                            ->minValue(1)
+                            ->default(1)
+                            ->required(),
                         FileUpload::make('image')
                             ->label('Foto')
                             ->helperText('Decks: recht van boven, rechtop, op een effen achtergrond. Het 3D-board haalt het deck uit de foto.')

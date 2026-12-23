@@ -38,7 +38,7 @@
     {{-- One row on the wooden wall; on a narrow screen you swipe through it. --}}
     <div class="wall mt-8 grid auto-cols-[minmax(190px,1fr)] grid-flow-col gap-5 overflow-x-auto rounded-[28px] px-6 pt-9 pb-8 [scrollbar-width:none]">
         @foreach ($this->products as $product)
-            <x-product-card :product="$product" :faded="! $this->fits($product)" :cut-out="$this->current->hasCutOutPhotos()"
+            <x-product-card :product="$product" :faded="! $this->fits($product)" :cut-out="$product->hasCutOutPhoto($this->current)"
                             wire:key="product-{{ $product->id }}" />
         @endforeach
     </div>

@@ -121,6 +121,14 @@ $shop = [
 
     'sponsors' => ['Sponsor', 'Sponsor', 'Partner'],
 
+    // php artisan catalog:import reads the product list of the shop's current website.
+    // The URL lives in .env; the result goes to a file outside git, with the photos in
+    // storage/app/public/shop/producten. The CatalogSeeder uses that file when it exists.
+    'import' => [
+        'url' => env('CATALOG_IMPORT_URL'),
+        'file' => base_path('ontwerp/prive/catalogus.json'),
+    ],
+
 ];
 
 // Top-level replace, not recursive: a private list of three skaters must replace

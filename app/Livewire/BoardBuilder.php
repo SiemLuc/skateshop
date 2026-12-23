@@ -60,8 +60,19 @@ class BoardBuilder extends Component
         'Rondrijden' => ['zacht-78a', '60', 'Groot en zacht, fijn op ruw asfalt.'],
     ];
 
-    /** How many of a part go on one board: a truck is sold per piece. */
-    private const QUANTITY = ['trucks' => 2];
+    /** How many pieces of a part go on one board. */
+    private const PIECES_PER_BOARD = ['trucks' => 2];
+
+    /**
+     * Used on the 3D board when a product has no look of its own yet,
+     * like newly imported products. Edit the look in the admin.
+     */
+    private const DEFAULT_LOOKS = [
+        'trucks' => ['color' => '#b9bab2', 'silver' => true],
+        'wielen' => ['color' => '#f0eee4'],
+        'lagers' => ['color' => '#b9bab2'],
+        'bolts' => ['color' => '#1b1b1c'],
+    ];
 
     /** The size to start with, when a product has it in stock. */
     private const START_SIZES = ['decks' => '8.25', 'wielen' => '54'];
@@ -176,14 +187,14 @@ class BoardBuilder extends Component
         $this->changed();
     }
 
-    /** Put the whole set in the cart (two trucks) and go to the cart. */
+    /** Put the whole set in the cart (two trucks, or one pair) and go to the cart. */
     public function addToCart(Cart $cart)
     {
         $set = [];
 
         foreach (array_keys($this->parts) as $slug) {
             $variant = $this->chosen($slug);
-            $quantity = self::QUANTITY[$slug] ?? 1;
+            $quantity = $variant ? $this->quantity($slug, $variant) : 0;
 
             if (! $variant || $variant->stock < $quantity) {
                 $this->addError('set', 'Niet alles is nog op voorraad. Kies een ander onderdeel of een andere maat.');
@@ -249,7 +260,7 @@ class BoardBuilder extends Component
 
         foreach (array_keys($this->parts) as $slug) {
             if ($variant = $this->chosen($slug)) {
-                $quantity = self::QUANTITY[$slug] ?? 1;
+                $quantity = $this->quantity($slug, $variant);
 
                 $lines[] = [
                     'label' => ($quantity > 1 ? "{$quantity} × " : '').$variant->product->name.($variant->size ? ", {$variant->size}" : ''),
@@ -279,17 +290,23 @@ class BoardBuilder extends Component
             return null;
         }
 
-        $look = fn (string $slug) => $parts[$slug]->product->look ?? [];
+        $look = fn (string $slug) => ($parts[$slug]->product->look ?? []) + (self::DEFAULT_LOOKS[$slug] ?? []);
         $id = fn (string $slug) => $slug.'-'.$parts[$slug]->product_id;
 
         return [
             // The 3D board finds the deck in its photo. A path, so the photo is always same-origin.
             'deck' => ['id' => $id('decks'), 'inch' => (float) $parts['decks']->size,
-                'photo' => parse_url($parts['decks']->product->image_url, PHP_URL_PATH)],
+                // Without a photo: a plain wooden deck.
+                ...($parts['decks']->product->image_url
+                    ? ['photo' => parse_url($parts['decks']->product->image_url, PHP_URL_PATH)]
+                    : ['base' => '#c9a66b', 'parts' => []])],
             'grip' => ['id' => $id('griptape'), 'parts' => $look('griptape')['parts'] ?? [], 'coarse' => $look('griptape')['coarse'] ?? false],
-            'truck' => ['id' => $id('trucks'), 'mm' => (float) $parts['trucks']->size, ...$look('trucks')],
+            // Sizes below 100 are a brand's own numbers (Ace 44): draw the width that fits the deck.
+            'truck' => ['id' => $id('trucks'), 'mm' => (float) $parts['trucks']->size >= 100
+                ? (float) $parts['trucks']->size
+                : (float) TruckWidth::forDeck($parts['decks']->size), ...$look('trucks')],
             'wheel' => ['id' => $id('wielen'), 'mm' => (float) $parts['wielen']->size, ...$look('wielen')],
-            'bearing' => ['id' => $id('lagers'), 'color' => $look('lagers')['color'] ?? '#b9bab2'],
+            'bearing' => ['id' => $id('lagers'), 'color' => $look('lagers')['color']],
             'bolt' => ['id' => $id('bolts'), ...$look('bolts')],
         ];
     }
@@ -331,13 +348,26 @@ class BoardBuilder extends Component
         }
     }
 
+    /** Two trucks per board: two single trucks, or one item when they are sold as a pair. */
+    private function quantity(string $slug, ProductVariant $variant): int
+    {
+        $pieces = self::PIECES_PER_BOARD[$slug] ?? 1;
+
+        return (int) ceil($pieces / max(1, $variant->product->pack_size));
+    }
+
     private function truckNote(): string
     {
         $deck = $this->chosen('decks')?->size;
         $truck = $this->chosen('trucks')?->size;
 
         if (! $deck || ! $truck) {
-            return 'Per stuk. Voor een compleet board heb je er twee nodig.';
+            return 'Voor een compleet board heb je er twee nodig.';
+        }
+
+        // The rule of thumb is in mm (139, 144 ...). Some brands use their own numbers (Ace 44, 55).
+        if ((float) $truck < 100) {
+            return "Deze trucks gebruiken een eigen maat. Vraag in de winkel welke past bij je deck van {$deck}.";
         }
 
         $want = TruckWidth::forDeck($deck);

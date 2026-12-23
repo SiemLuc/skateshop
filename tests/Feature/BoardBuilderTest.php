@@ -167,4 +167,28 @@ class BoardBuilderTest extends TestCase
             ->assertDispatched('board-changed', fn ($event, $params) => (float) $params['board']['deck']['inch'] === 8.0
                 && (float) $params['board']['truck']['mm'] === 139.0);
     }
+
+    public function test_trucks_sold_as_a_pair_count_once(): void
+    {
+        Product::where('slug', 'standaard')->update(['pack_size' => 2]);
+
+        $builder = Livewire::test(BoardBuilder::class);
+
+        $this->assertContains('Standaard, 144', array_column($builder->instance()->lines(), 'label'));
+        // 65 + 8 + 35 + 38 + 15 + 5
+        $builder->assertSee('Samen € 166');
+    }
+
+    public function test_truck_sizes_that_are_not_in_mm_get_their_own_note(): void
+    {
+        $truck = Product::where('slug', 'standaard')->firstOrFail();
+        $truck->variants()->where('size', '144')->update(['size' => '44']);
+        $truck->variants()->where('size', '!=', '44')->update(['stock' => 0]);
+
+        $builder = Livewire::test(BoardBuilder::class)->call('openPart', 'trucks');
+
+        $builder->assertSee('Deze trucks gebruiken een eigen maat.');
+        // The 3D board draws the width that fits the 8.25 deck.
+        $this->assertSame(144.0, $builder->instance()->board()['truck']['mm']);
+    }
 }

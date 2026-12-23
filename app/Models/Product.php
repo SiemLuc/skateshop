@@ -10,13 +10,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['category_id', 'brand_id', 'name', 'slug', 'description', 'price_cents', 'image', 'look'])]
+#[Fillable(['category_id', 'brand_id', 'name', 'slug', 'description', 'price_cents', 'pack_size', 'image', 'look'])]
 class Product extends Model
 {
     protected function casts(): array
     {
         return [
             'price_cents' => 'integer',
+            'pack_size' => 'integer',
             'look' => 'array',
         ];
     }
@@ -58,6 +59,18 @@ class Product extends Model
     }
 
     /** True when at least one size (or the only, size-less variant) has stock. */
+    /**
+     * Whether the photo is a cut-out that hangs loose on the wall: the drawings and photos
+     * that come with the site (public/images) for decks and completes. Uploaded and imported
+     * photos have a background, so they are shown as square photos.
+     */
+    public function hasCutOutPhoto(?Category $category = null): bool
+    {
+        $category ??= $this->category;
+
+        return $category->hasCutOutPhotos() && str_starts_with((string) $this->image, 'images/');
+    }
+
     public function isAvailable(?string $size = null): bool
     {
         return $this->variants->contains(

@@ -9,7 +9,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Sample catalog from the design (SHOP).
+ * Categories, plus either the real products from php artisan catalog:import (a file outside
+ * git) or the sample catalog from the design (SHOP).
  *
  * Sizes are written like in the design: a trailing "x" means sold out.
  * An empty size string means the product has no sizes.
@@ -171,25 +172,64 @@ class CatalogSeeder extends Seeder
 
     public function run(): void
     {
-        // Placeholder brands until the owner says which brands they stock. Products are spread over them.
+        $categories = $this->seedCategories();
+        $imported = $this->importedProducts();
+
+        $imported === null
+            ? $this->seedSamples($categories)
+            : $this->seedImported($imported, $categories);
+    }
+
+    /**
+     * Products from php artisan catalog:import, when that file exists. Tests never use it,
+     * so they always run against the sample catalog.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    private function importedProducts(): ?array
+    {
+        $file = config('shop.import.file');
+
+        if (app()->environment('testing') || ! $file || ! file_exists($file)) {
+            return null;
+        }
+
+        return json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR)['products'];
+    }
+
+    /** @return array<string, Category> category name => category, in wall order */
+    private function seedCategories(): array
+    {
+        $categories = [];
+        $position = 1;
+
+        foreach (array_keys(self::CATALOG) as $name) {
+            $categories[$name] = Category::updateOrCreate(
+                ['slug' => Str::slug($name)],
+                [
+                    'name' => $name,
+                    'position' => $position++,
+                    'size_question' => self::SIZE_QUESTIONS[$name] ?? null,
+                    'featured_sizes' => self::FEATURED_SIZES[$name] ?? null,
+                    'browse_label' => self::BROWSE_LABELS[$name],
+                ],
+            );
+        }
+
+        return $categories;
+    }
+
+    /** @param  array<string, Category>  $categories */
+    private function seedSamples(array $categories): void
+    {
+        // Placeholder brands for the sample products. Products are spread over them.
         $brands = collect(['[Merk A]', '[Merk B]', '[Merk C]'])->map(
             fn (string $name) => Brand::updateOrCreate(['slug' => Str::slug($name)], ['name' => $name]),
         );
         $productNumber = 0;
 
-        $position = 1;
-
         foreach (self::CATALOG as $categoryName => $products) {
-            $category = Category::updateOrCreate(
-                ['slug' => Str::slug($categoryName)],
-                [
-                    'name' => $categoryName,
-                    'position' => $position++,
-                    'size_question' => self::SIZE_QUESTIONS[$categoryName] ?? null,
-                    'featured_sizes' => self::FEATURED_SIZES[$categoryName] ?? null,
-                    'browse_label' => self::BROWSE_LABELS[$categoryName],
-                ],
-            );
+            $category = $categories[$categoryName];
 
             foreach ($products as [$name, $euros, $sizes]) {
                 $product = Product::updateOrCreate(
@@ -212,6 +252,55 @@ class CatalogSeeder extends Seeder
                         ['stock' => $stock],
                     );
                 }
+            }
+        }
+    }
+
+    /**
+     * The real products from the import. Like the samples, a product that is already
+     * there (same slug) is updated, not duplicated.
+     *
+     * @param  list<array<string, mixed>>  $products
+     * @param  array<string, Category>  $categories
+     */
+    public function seedImported(array $products, array $categories): void
+    {
+        $slugs = [];
+
+        foreach ($products as $item) {
+            $category = $categories[$item['category']] ?? null;
+
+            if (! $category) {
+                continue;
+            }
+
+            $brand = $item['brand']
+                ? Brand::firstOrCreate(['slug' => Str::slug($item['brand'])], ['name' => $item['brand']])
+                : null;
+
+            // Two products can share a name (same deck at another price): number the second.
+            $slug = Str::slug($item['name']);
+            $slugs[$slug] = ($slugs[$slug] ?? 0) + 1;
+            $slug .= $slugs[$slug] > 1 ? '-'.$slugs[$slug] : '';
+
+            $product = Product::updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'category_id' => $category->id,
+                    'brand_id' => $brand?->id,
+                    'name' => $item['name'],
+                    'description' => $item['description'] ?? null,
+                    'price_cents' => $item['price_cents'],
+                    'pack_size' => $item['pack_size'] ?? 1,
+                    'image' => $item['image'] ?? null,
+                ],
+            );
+
+            foreach ($item['variants'] as $size => $stock) {
+                $product->variants()->updateOrCreate(
+                    ['size' => $size === '' ? null : (string) $size],
+                    ['stock' => $stock],
+                );
             }
         }
     }

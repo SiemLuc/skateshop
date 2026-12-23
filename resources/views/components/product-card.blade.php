@@ -2,12 +2,12 @@
 
 {{--
     A product on the wall. Expects $product->variants to be loaded.
-    Pass cut-out when the parent knows the category; otherwise it is read from $product->category.
+    Pass cut-out when the parent already knows it; otherwise the product works it out.
 --}}
 @php
     $variants = $product->variants->whereNotNull('size')->keyBy('size');
     $sizes = \App\Support\Sizes::sort($variants->keys());
-    $cutOut ??= $product->category->hasCutOutPhotos();
+    $cutOut ??= $product->hasCutOutPhoto();
 @endphp
 
 <article {{ $attributes->class(['flex flex-col items-center text-center transition-opacity duration-200', 'opacity-25' => $faded]) }}

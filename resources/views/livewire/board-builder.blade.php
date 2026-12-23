@@ -72,7 +72,7 @@
                             ])>
                         <span class="wall block aspect-square overflow-hidden">
                             <img src="{{ $product->image_url }}" alt=""
-                                 @class(['block size-full', 'object-contain p-1' => $this->parts[$part]->hasCutOutPhotos(), 'object-cover' => ! $this->parts[$part]->hasCutOutPhotos()])>
+                                 @class(['block size-full', 'object-contain p-1' => $product->hasCutOutPhoto($this->parts[$part]), 'object-cover' => ! $product->hasCutOutPhoto($this->parts[$part])])>
                         </span>
                         <span class="mt-2 block font-semibold">{{ $product->name }}</span>
                         <span class="block text-accent">{{ $product->price }}</span>
