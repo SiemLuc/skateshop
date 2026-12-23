@@ -60,6 +60,19 @@ class CatalogPagesTest extends TestCase
             ->assertSee($brand->products()->first()->name);
     }
 
+    public function test_a_brand_shows_its_logo_or_else_its_first_letter(): void
+    {
+        [$withLogo, $without] = Brand::orderBy('name')->take(2)->get();
+        $withLogo->update(['logo' => 'brands/acme.png']);
+
+        $this->get('/merken')
+            ->assertOk()
+            ->assertSee('/storage/brands/acme.png')
+            ->assertSee(mb_strtoupper(mb_substr($without->name, 0, 1)));
+
+        $this->get("/merk/{$withLogo->slug}")->assertSee('Logo van '.$withLogo->name);
+    }
+
     public function test_unknown_slugs_are_404(): void
     {
         $this->get('/product/bestaat-niet')->assertNotFound();

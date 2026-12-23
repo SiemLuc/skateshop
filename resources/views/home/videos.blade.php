@@ -10,9 +10,10 @@
     {{-- The new shop video. The crew list folds open with Alpine: it is browser-only state. --}}
     <div x-data="{ crew: false }"
          class="mb-6 flex flex-wrap items-center gap-x-[clamp(32px,5vw,64px)] gap-y-7 rounded-[clamp(28px,3.75vw,48px)] bg-accent p-[clamp(24px,3.75vw,48px)] text-ink">
-        <x-picture-slot class="aspect-video w-full min-w-0 flex-[1.7_1_min(460px,100%)] rounded-3xl bg-ink text-[#b9b8ad]">
+        <x-shop-photo :file="$featured['image'] ?? null" :alt="'Beeld uit '.$featured['title']"
+                      class="aspect-video w-full min-w-0 flex-[1.7_1_min(460px,100%)] rounded-3xl bg-ink text-[#b9b8ad]">
             Beeld uit de video
-        </x-picture-slot>
+        </x-shop-photo>
 
         <div class="min-w-0 flex-[1_1_min(320px,100%)]">
             <p class="font-semibold">De nieuwe shopvideo</p>
@@ -56,7 +57,10 @@
     {{-- The shop's own film, with a list of parts. --}}
     <div class="flex flex-wrap gap-x-[clamp(32px,5vw,64px)] gap-y-9 rounded-[clamp(28px,3.75vw,48px)] bg-orange p-[clamp(24px,3.75vw,48px)] text-ink">
         <div class="min-w-0 flex-[1.15_1_min(420px,100%)]">
-            <x-picture-slot class="aspect-video w-full rounded-3xl bg-ink text-[#b9b8ad]">Beeld uit de video</x-picture-slot>
+            <x-shop-photo :file="$film['image'] ?? null" :alt="'Beeld uit '.$film['title']"
+                          class="aspect-video w-full rounded-3xl bg-ink text-[#b9b8ad]">
+                Beeld uit de video
+            </x-shop-photo>
             <h3 class="mt-6.5 font-display text-[clamp(34px,4.6vw,60px)] leading-none">{{ $film['title'] }}</h3>
             <p class="mt-4 mb-6 max-w-[32em] font-medium">{{ $film['text'] }}</p>
             <div class="flex flex-wrap gap-2.5">

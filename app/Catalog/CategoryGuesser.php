@@ -13,9 +13,19 @@ final class CategoryGuesser
 {
     /** [category, pattern], tried in this order. */
     private const RULES = [
+        // Not a part, even with a part in the name: "Fingerboard Wheels", "Wheel Key Chain", "deck display".
+        ['Accessoires', '/fingerboard|key ?chain|keyring|\\bstickers?\\b|wall mount|\\bdisplay\\b/'],
+        // Clothing from a wheel or truck brand: "Santa Cruz Speedwheels ... hooded sweater".
+        ['Kleding', '/\\bhood(ed|ie|y)?\\b|sweater|\\btee\\b|t-shirt|crewneck|longsleeve|jacket/'],
+        // Before bearings: "Bones bearing cleaning unit" and "Speedcream bearing lubricant" are upkeep, not bearings.
+        ['Tools', '/\\bclean(ing|er)?\\b|speed ?cream|lubricant|\\blube\\b/'],
         ['Complete', '/\\bcomplete\\b/'],
+
         ['Bolts', '/\\bbolts?\\b|\\bhardware\\b/'],
+        // Before wheels: "surf junior shape Wheel wells Deck" is a deck.
+        ['Decks', '/\\bdeck\\b/'],
         ['Wielen', '/wheels?\\b/'],
+
         ['Lagers', '/\\bbearings?\\b/'],
         ['Trucks', '/\\btrucks?\\b(?!brands)|\\(1set\\/2trucks\\)/'],
         ['Complete', '/\\bcruiser\\b|longboard|lonboard|surfskate|\\bpenny\\b/'],

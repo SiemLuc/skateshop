@@ -111,6 +111,19 @@ class CatalogImportTest extends TestCase
         $this->assertFalse($product->hasCutOutPhoto());
     }
 
+    public function test_the_seeder_adds_a_look_from_the_config(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $categories = Category::all()->keyBy('name')->all();
+        config(['shop.looks' => ['acme-bearings' => ['color' => '#2a3fb0']]]);
+
+        $item = ['category' => 'Lagers', 'brand' => 'Acme', 'price_cents' => 2000, 'image' => null, 'variants' => ['' => 3]];
+        (new CatalogSeeder)->seedImported([$item + ['name' => 'Acme bearings'], $item + ['name' => 'Acme other bearings']], $categories);
+
+        $this->assertSame(['color' => '#2a3fb0'], Product::where('slug', 'acme-bearings')->first()->look);
+        $this->assertNull(Product::where('slug', 'acme-other-bearings')->first()->look);
+    }
+
     /** @param  list<string>  $items */
     private function page(array $items, int $lastPage): string
     {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Brands\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Set;
@@ -22,7 +23,14 @@ class BrandForm
                 TextInput::make('slug')
                     ->required()
                     ->unique(ignoreRecord: true),
+                FileUpload::make('logo')
+                    ->label('Logo')
+                    ->helperText('Liefst een PNG of SVG met een doorzichtige achtergrond. Het logo staat op een licht vlak.')
+                    ->image()
+                    ->disk('public')
+                    ->directory('brands'),
                 Textarea::make('description')
+
                     ->label('Over dit merk')
                     ->columnSpanFull(),
             ]);

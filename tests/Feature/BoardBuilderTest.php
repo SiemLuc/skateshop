@@ -7,6 +7,7 @@ use App\Livewire\BoardBuilder;
 use App\Models\Product;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -190,5 +191,153 @@ class BoardBuilderTest extends TestCase
         $builder->assertSee('Deze trucks gebruiken een eigen maat.');
         // The 3D board draws the width that fits the 8.25 deck.
         $this->assertSame(144.0, $builder->instance()->board()['truck']['mm']);
+    }
+
+    public function test_the_brand_filter_shows_only_that_brand(): void
+    {
+        $brand = Product::where('slug', 'bocht')->firstOrFail()->brand_id;
+
+        $builder = Livewire::test(BoardBuilder::class)->call('toggleFilter', 'brands', (string) $brand);
+        $products = $builder->instance()->products();
+
+        $this->assertNotEmpty($products);
+        $this->assertLessThan(Product::whereRelation('category', 'slug', 'decks')->count(), $products->count());
+        $this->assertTrue($products->every(fn (Product $product) => $product->brand_id === $brand));
+
+        // Again switches it off.
+        $builder->call('toggleFilter', 'brands', (string) $brand);
+        $this->assertSame(Product::whereRelation('category', 'slug', 'decks')->count(), $builder->instance()->products()->count());
+    }
+
+    public function test_the_size_filter_skips_products_without_that_size_in_stock(): void
+    {
+        // Bocht has 8.5 sold out.
+        $builder = Livewire::test(BoardBuilder::class)->call('toggleFilter', 'sizes', '8.5');
+        $products = $builder->instance()->products();
+
+        $this->assertNotContains('bocht', $products->pluck('slug'));
+        $this->assertTrue($products->every(fn (Product $product) => $product->isAvailable('8.5')));
+        $this->assertContains('8.5', $builder->instance()->filterOptions()['sizes']);
+    }
+
+    public function test_filters_belong_to_one_part_and_can_be_cleared(): void
+    {
+        $builder = Livewire::test(BoardBuilder::class)
+            ->call('toggleFilter', 'sizes', '8.5')
+            ->call('openPart', 'wielen');
+
+        $this->assertSame(Product::whereRelation('category', 'slug', 'wielen')->count(), $builder->instance()->products()->count());
+
+        $builder->call('openPart', 'decks')->call('clearFilters');
+        $this->assertSame([], $builder->get('filters'));
+    }
+
+    public function test_a_product_picked_while_filtering_comes_in_the_filtered_size(): void
+    {
+        $other = Product::whereRelation('category', 'slug', 'decks')->where('slug', '!=', 'bocht')
+            ->get()->first(fn (Product $product) => $product->isAvailable('8.0'));
+
+        $builder = Livewire::test(BoardBuilder::class)
+            ->call('toggleFilter', 'sizes', '8.0')
+            ->call('pickProduct', $other->id);
+
+        $this->assertSame('8.0', $builder->instance()->chosen('decks')->size);
+    }
+
+    public function test_bushings_are_an_extra_in_the_trucks_tab_and_only_change_the_rubbers(): void
+    {
+        $trucks = Product::whereRelation('category', 'slug', 'trucks')->firstOrFail();
+        $bushings = Product::create([
+            'category_id' => $trucks->category_id, 'name' => 'Cylinder bushings blue medium 92a (2 truck set)',
+            'slug' => 'bushings-blue', 'price_cents' => 1200, 'image' => 'shop/producten/bushings.jpg',
+        ]);
+        $bushings->variants()->create(['size' => null, 'stock' => 3]);
+
+        $builder = Livewire::test(BoardBuilder::class)->call('openPart', 'trucks');
+
+        // Not between the trucks, and picking it as a truck does nothing.
+        $this->assertNotContains($bushings->id, $builder->instance()->products()->pluck('id'));
+        $builder->call('pickProduct', $bushings->id);
+        $this->assertNotSame($bushings->id, $builder->instance()->chosen('trucks')->product_id);
+
+        $builder->assertSee('Bushings')->call('pickBushings', $bushings->id);
+        $board = $builder->instance()->board();
+        $this->assertSame('standaard', $builder->instance()->chosen('trucks')->product->slug);
+        $this->assertSame('#2456b8', $board['truck']['bushingColor']);
+        $this->assertContains('Cylinder bushings blue medium 92a (2 truck set)', array_column($builder->instance()->lines(), 'label'));
+        $builder->assertSee('Samen € 213');
+
+        // Again takes them off.
+        $builder->call('pickBushings', $bushings->id);
+        $this->assertNull($builder->instance()->chosen('bushings'));
+    }
+
+    public function test_a_line_can_be_cut_in_the_griptape(): void
+    {
+        $builder = Livewire::test(BoardBuilder::class)->call('openPart', 'griptape')->assertSee('Streep');
+
+        $builder->call('cutGrip', 'nose')
+            ->assertDispatched('board-changed', fn ($event, $params) => $params['board']['grip']['cut'] === 'nose');
+        $this->assertContains('Zwart, streep bij de nose', array_column($builder->instance()->lines(), 'label'));
+
+        // Anything else means no line.
+        $builder->call('cutGrip', 'overal');
+        $this->assertNull($builder->instance()->board()['grip']['cut']);
+    }
+
+    public function test_a_griptape_colour_is_used_instead_of_its_photo(): void
+    {
+        $grip = Product::whereRelation('category', 'slug', 'griptape')->firstOrFail();
+        $red = Product::create([
+            'category_id' => $grip->category_id, 'name' => 'Acme grip sheets (4 pack)', 'slug' => 'acme-grip',
+            'price_cents' => 2995, 'image' => 'shop/producten/acme-grip.jpg', 'look' => ['color' => '#93403f'],
+        ]);
+        $red->variants()->create(['size' => null, 'stock' => 2]);
+
+        $board = Livewire::test(BoardBuilder::class)->call('openPart', 'griptape')->call('pickProduct', $red->id)->instance()->board();
+
+        $this->assertSame('#93403f', $board['grip']['color']);
+        $this->assertArrayNotHasKey('photo', $board['grip']);
+    }
+
+    public function test_stickers_come_from_the_config_when_their_file_exists(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('shop/stickers/logo-rood.png', 'png');
+        config(['shop.stickers' => [
+            ['name' => '[Logo]', 'width' => 15, 'files' => ['rood' => 'logo-rood.png', 'blauw' => 'logo-blauw.png']],
+        ]]);
+
+        $builder = Livewire::test(BoardBuilder::class)->assertSee('Stickers');
+
+        // Blue has no file, so only red.
+        $this->assertSame(
+            [['key' => 'logo-rood', 'name' => '[Logo] rood', 'url' => '/storage/shop/stickers/logo-rood.png', 'width' => 0.15]],
+            $builder->instance()->stickers(),
+        );
+    }
+
+    public function test_without_stickers_there_is_no_sticker_section(): void
+    {
+        config(['shop.stickers' => []]);
+
+        Livewire::test(BoardBuilder::class)->assertDontSee('Kies een sticker');
+    }
+
+    public function test_a_part_without_a_look_is_drawn_from_its_name(): void
+    {
+        // Like an imported product: no look, no size, the size in the name.
+        $wheel = Product::where('slug', 'park-101a')->firstOrFail();
+        $wheel->update(['name' => 'Cruisewheels green 61mm 78a', 'look' => null]);
+        $wheel->variants()->update(['size' => null]);
+        Product::where('slug', 'zwart')->whereRelation('category', 'slug', 'griptape')->update(['look' => null]);
+
+        $board = Livewire::test(BoardBuilder::class)->instance()->board();
+
+        $this->assertSame(61.0, $board['wheel']['mm']);
+        $this->assertSame('#2f9a45', $board['wheel']['color']);
+        $this->assertTrue($board['wheel']['wide']);
+        // A griptape without a drawing shows its photo.
+        $this->assertStringStartsWith('/images/', $board['grip']['photo']);
     }
 }

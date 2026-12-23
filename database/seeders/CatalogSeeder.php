@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Catalog\CategoryGuesser;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -267,8 +268,11 @@ class CatalogSeeder extends Seeder
     {
         $slugs = [];
 
+        $guesser = new CategoryGuesser;
+
         foreach ($products as $item) {
-            $category = $categories[$item['category']] ?? null;
+            // Guess again from the name: the rules get better, an older import file keeps its first guess.
+            $category = $categories[$guesser->guess($item['name']) ?? $item['category']] ?? null;
 
             if (! $category) {
                 continue;
@@ -296,7 +300,15 @@ class CatalogSeeder extends Seeder
                 ],
             );
 
+            // A look written down by hand in config('shop.looks'), like the colour of a bearing's shield.
+            // Kept apart from the import file, so a new import does not lose it. Only when there is
+            // one, so a look set in the admin is not wiped either.
+            if ($look = config('shop.looks', [])[$slug] ?? null) {
+                $product->update(['look' => $look]);
+            }
+
             foreach ($item['variants'] as $size => $stock) {
+
                 $product->variants()->updateOrCreate(
                     ['size' => $size === '' ? null : (string) $size],
                     ['stock' => $stock],

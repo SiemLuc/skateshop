@@ -94,6 +94,8 @@ $shop = [
     'videos' => [
         'featured' => [
             'title' => '[Titel van de nieuwe video]',
+            // A file in storage/app/public/shop/, like the other photos.
+            'image' => null,
             'text' => '[Wie hem maakte en waar hij over gaat.]',
             'url' => null,
             'crew' => [
@@ -104,6 +106,7 @@ $shop = [
         ],
         'film' => [
             'title' => '[Titel van de shopfilm]',
+            'image' => null,
             'text' => '[Wie hem maakte, met wie en hoe lang.]',
             'url' => null,
             'all_url' => null,
@@ -120,6 +123,20 @@ $shop = [
     ],
 
     'sponsors' => ['Sponsor', 'Sponsor', 'Partner'],
+
+    /*
+     * Stickers to put on the board in the builder. Each has a name, its width on the board in cm
+     * and one file in storage/app/public/shop/stickers, or a file per colour:
+     * ['name' => '[Sticker]', 'width' => 10, 'files' => ['rood' => 'sticker-rood.png', 'blauw' => ...]]
+     */
+    'stickers' => [],
+
+    /*
+     * Looks for the 3D board by product slug, for what the name does not say. The seeder puts
+     * them on the product; the admin can still change them. Example: 'acme-bearings' => ['color' => '#2a3fb0']
+     */
+    'looks' => [],
+
 
     // php artisan catalog:import reads the product list of the shop's current website.
     // The URL lives in .env; the result goes to a file outside git, with the photos in

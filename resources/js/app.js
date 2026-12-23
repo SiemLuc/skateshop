@@ -16,11 +16,18 @@ document.addEventListener('alpine:init', () => {
             failed: false,
             apart: false,
             camera: 'schuin',
+            // The sticker waiting for a click on the board (its key), and the stickers on it.
+            armed: null,
+            placed: [],
 
             async init() {
                 try {
                     const { Board3D } = await import('./board3d.js');
                     board = new Board3D(this.$refs.canvas);
+                    board.onStickers = (list) => {
+                        this.placed = list;
+                        this.armed = null;
+                    };
                 } catch (error) {
                     // No WebGL (or the import failed): show the drawing instead. Choosing still works.
                     console.warn(error);
@@ -33,7 +40,25 @@ document.addEventListener('alpine:init', () => {
                 this.view(this.camera);
             },
 
+            /** Pick a sticker; the next click on the board puts it there. Again: put it back. */
+            arm(sticker) {
+                this.armed = this.armed === sticker.key ? null : sticker.key;
+                board?.arm(this.armed ? { name: sticker.name, url: sticker.url, width: sticker.width } : null);
+            },
+
+            /** Turn a sticker on the board by deg degrees. */
+            turnSticker(id, deg) {
+                board?.turnSticker(id, deg);
+            },
+
+            /** Take one sticker off (its id), or all of them ('all'). */
+
+            unstick(id) {
+                board?.unstick(id);
+            },
+
             destroy() {
+
                 board?.dispose();
                 board = null;
             },
@@ -64,6 +89,11 @@ document.addEventListener('alpine:init', () => {
             zoom(factor) {
                 board?.zoom(factor);
             },
+
+            kickflip() {
+                board?.kickflip();
+            },
+
         };
     });
 });

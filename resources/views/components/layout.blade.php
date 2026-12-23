@@ -22,7 +22,9 @@
                     </x-shop-photo>
                 </a>
 
-                <div class="order-3 flex w-full gap-x-5 overflow-x-auto font-display text-lg whitespace-nowrap [scrollbar-width:none] md:order-none md:w-auto md:flex-1 md:gap-x-8">
+                {{-- Under 1280px the menu gets its own row (and scrolls sideways on a phone); wider, it sits between the logo and the cart. --}}
+                <div class="order-3 flex w-full gap-x-5 overflow-x-auto font-display text-lg whitespace-nowrap [scrollbar-width:none] xl:order-none xl:w-auto xl:flex-1 xl:gap-x-6 xl:text-base">
+
                     <a href="{{ route('home') }}#shop" class="py-2.5 no-underline">Shop</a>
                     <a href="{{ route('build') }}" class="py-2.5 no-underline">Bouw je board</a>
                     <a href="{{ route('home') }}#spots" class="py-2.5 no-underline">Parken en spots</a>

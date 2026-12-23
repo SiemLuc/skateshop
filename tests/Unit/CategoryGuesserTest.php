@@ -23,7 +23,16 @@ class CategoryGuesserTest extends TestCase
             'knee pads' => ['Acme Knee Pads', 'Bescherming'],
             'a cap with fleece is a cap' => ['Acme fleece strapback cap', 'Accessoires'],
             'hoodie' => ['Acme hooded sweater black', 'Kleding'],
+            'clothing from a wheel brand' => ['Acme speedwheels zip hooded sweater black', 'Kleding'],
+            'fingerboard wheels are not wheels' => ['Acme Fingerboard Wheels pink', 'Accessoires'],
+            'a wheel key chain is not a wheel' => ['Acme Color Wheel Key Chain', 'Accessoires'],
+            'a deck with wheel wells is a deck' => ['Acme surf junior shape Wheel wells Deck', 'Decks'],
+            'a deck display is not a deck' => ['Acme deck display wall mount', 'Accessoires'],
+            'a bearing cleaner is not a bearing' => ['Acme bearing cleaning unit', 'Tools'],
+            'bearing lube is not a bearing' => ['Acme speedcream bearing lubricant (13 ml)', 'Tools'],
+
             'unknown' => ['Acme magazine issue 12', null],
+
         ];
     }
 

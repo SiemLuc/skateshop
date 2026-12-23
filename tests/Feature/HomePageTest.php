@@ -161,4 +161,16 @@ class HomePageTest extends TestCase
 
         $this->get('/')->assertSeeInOrder(['>Eerste alinea.</p>', '>Tweede alinea.</p>'], escape: false);
     }
+
+    public function test_a_video_shows_its_image_when_the_file_exists(): void
+    {
+        Storage::fake('public');
+        config(['shop.videos.featured.image' => 'video.jpg']);
+
+        $this->get('/')->assertSee('Beeld uit de video');
+
+        Storage::disk('public')->putFileAs('shop', UploadedFile::fake()->image('video.jpg'), 'video.jpg');
+
+        $this->get('/')->assertSee(Storage::disk('public')->url('shop/video.jpg'));
+    }
 }
