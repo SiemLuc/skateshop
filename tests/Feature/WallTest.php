@@ -62,6 +62,14 @@ class WallTest extends TestCase
         );
     }
 
+    public function test_completes_also_show_only_the_main_sizes_first(): void
+    {
+        $wall = Livewire::test(Wall::class)->call('pickCategory', 'complete');
+
+        $this->assertSame(['7.75', '8.0', '8.125', '8.25', '8.5'], $wall->instance()->current->featured_sizes);
+        $wall->assertSee('Andere maten');
+    }
+
     public function test_a_chosen_size_outside_the_featured_list_stays_visible(): void
     {
         $wall = Livewire::test(Wall::class)->call('pickSize', '8.38');
@@ -93,6 +101,26 @@ class WallTest extends TestCase
         Livewire::withQueryParams(['categorie' => 'schoenen', 'maat' => '46'])
             ->test(Wall::class)
             ->assertSee('1 van de 4 op voorraad in 46.');
+    }
+
+    public function test_only_board_parts_and_clothes_are_on_the_wall_and_the_rest_is_linked(): void
+    {
+        $wall = Livewire::test(Wall::class);
+
+        $this->assertSame(
+            ['decks', 'complete', 'trucks', 'wielen', 'lagers', 'bolts', 'griptape', 'kleding', 'schoenen'],
+            $wall->instance()->categories->pluck('slug')->all(),
+        );
+        $wall->assertDontSeeHtml("pickCategory('tools')")
+            ->assertSee('Ook in de winkel:')
+            ->assertSeeHtml('href="'.route('categories.show', 'tools').'"');
+    }
+
+    public function test_a_category_off_the_wall_in_the_url_falls_back_to_the_first(): void
+    {
+        Livewire::withQueryParams(['categorie' => 'tools'])
+            ->test(Wall::class)
+            ->assertSeeInOrder(['Bocht', 'Coping']);
     }
 
     /** @return list<string> */

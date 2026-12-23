@@ -51,13 +51,32 @@ class LookGuesser
                     && preg_match('/cruis|\b(7\d|8[0-6])\s?a\b|rough riders/i', $name),
             ]),
             'lagers' => array_filter(['color' => $colour]),
-            'bolts' => $colour === null ? [] : array_filter([
+            // A bag of mixed colours ("Rasta"): every colour once per truck.
+            'bolts' => ($mix = self::mix($name)) ? ['colors' => $mix] : ($colour === null ? [] : array_filter([
                 'color' => $colour,
                 'shiny' => $colour !== '#1b1b1c',
                 'shaft' => in_array($colour, ['#c9a227', '#c4c6c8'], true) ? $colour : null,
-            ]),
+            ])),
             default => [],
         };
+    }
+
+    /** Names for a mix of colours => the colours, as in the bag. */
+    private const MIXES = [
+        'rasta' => ['#2f9a45', '#e8c22a', '#c8202a', '#1b1b1c'],
+        'rainbow|multi(colou?r(ed)?)?|mixed|assorted' => ['#c8202a', '#e8c22a', '#2f9a45', '#2456b8'],
+    ];
+
+    /** @return list<string>|null */
+    private static function mix(string $name): ?array
+    {
+        foreach (self::MIXES as $words => $colours) {
+            if (preg_match("/\\b({$words})\\b/i", $name)) {
+                return $colours;
+            }
+        }
+
+        return null;
     }
 
     /** The first colour word in the name. */

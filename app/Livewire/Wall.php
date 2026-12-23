@@ -48,7 +48,18 @@ class Wall extends Component
     #[Computed]
     public function categories(): Collection
     {
-        return Category::orderBy('position')->get();
+        return Category::whereIn('slug', config('shop.wall', []))->orderBy('position')->get();
+    }
+
+    /**
+     * The categories that are not on the wall, so they can still be reached from it.
+     *
+     * @return Collection<int, Category>
+     */
+    #[Computed]
+    public function otherCategories(): Collection
+    {
+        return Category::whereNotIn('slug', config('shop.wall', []))->orderBy('position')->get();
     }
 
     #[Computed]

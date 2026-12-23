@@ -154,6 +154,7 @@ class CatalogSeeder extends Seeder
     /** Shown straight away; other sizes go behind "Andere maten". */
     private const FEATURED_SIZES = [
         'Decks' => ['7.75', '8.0', '8.125', '8.25', '8.5'],
+        'Complete' => ['7.75', '8.0', '8.125', '8.25', '8.5'],
     ];
 
     private const BROWSE_LABELS = [

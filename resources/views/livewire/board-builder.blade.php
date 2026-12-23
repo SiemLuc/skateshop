@@ -40,28 +40,11 @@
                     <div>
                         <p class="pointer-events-none absolute inset-x-0 top-4.5 text-center">Sleep om te draaien</p>
                         <button type="button" x-on:click="kickflip()" aria-label="Kickflip" title="Kickflip"
-                                class="absolute top-3.5 right-3.5 grid size-11.5 place-items-center rounded-full bg-ink text-text hover:text-accent">
-                            <svg viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="size-8" aria-hidden="true">
-                            <g transform="rotate(9 26 20)">
-                            <ellipse cx="26.2" cy="7.6" rx="2.4" ry="2.8" stroke="none"/>
-                            <path d="M23.7 7.1c-.2-2.5 1.3-3.9 2.9-3.9 1.7 0 2.9 1.3 2.7 3.3z M24 6.3l-3.3.7.1.9 3.4-.3z" stroke="none"/>
-                            <path d="M25.5 10.2h1.6l.2 1h-2z" stroke="none"/>
-                            <path d="M23.5 11.4c1.5-.8 4.2-.9 5.7-.1l.5 4.4-.7 4.7c-1.8.5-4 .5-5.6.1l-.4-4.6z" stroke="none"/>
-                            <path d="M23.9 12.1 20.4 10.4 17.6 7.6" fill="none" stroke-width="1.9"/>
-                            <path d="M29 12.2l2.9 3.4 3.7 1.1" fill="none" stroke-width="1.9"/>
-                            <circle cx="17.2" cy="7.2" r=".95" stroke="none"/><circle cx="36.2" cy="16.9" r=".95" stroke="none"/>
-                            <path d="M24.6 19.8 20.4 22 21.4 26.4" fill="none" stroke-width="2.9"/>
-                            <path d="M28 19.8l4.6 2.6 2.4 4.4" fill="none" stroke-width="2.7"/>
-                            <path d="M19.6 26.2l3.8.2.1 1.5-4-.2z M33.8 26.2l3.4 1.8-.6 1.4-3.5-1.6z" stroke="none"/>
-                            </g>
-                            <g transform="rotate(-8 24 38)" fill="none">
-                            <path d="M10.2 41.6c.3-1.2 1.2-1.8 2.8-1.8h22c1.6 0 2.5.6 2.8 1.8" stroke-width="2.6"/>
-                            <path d="M15.2 38.4v-1.4M32.8 38.4v-1.4" stroke-width="1.3"/>
-                            <g fill="currentColor" stroke="none"><circle cx="13.8" cy="36" r="1.25"/><circle cx="16.6" cy="36" r="1.25"/><circle cx="31.4" cy="36" r="1.25"/><circle cx="34.2" cy="36" r="1.25"/></g>
-                            </g>
-                            <path d="M40.2 32c3 1.6 3.2 7.2.2 9.8M7.8 44.8c-3-1.6-3.2-7.2-.2-9.8" fill="none" stroke-width="1.2"/>
-                            <path d="m40.4 41.8.3-2.3M40.4 41.8l-2.2-.4M7.6 35l-.3 2.3M7.6 35l2.2.4" fill="none" stroke-width="1.2"/>
-                            </svg>
+                                class="absolute top-3.5 right-3.5 grid size-12.5 place-items-center rounded-full bg-[#b3ae86] outline-chalk hover:outline-2">
+
+
+                            {{-- A light skater with dark lines; only the background around it is transparent. --}}
+                            <img src="{{ asset('images/kickflip.png') }}" alt="" class="block size-10">
                         </button>
 
                         <div class="absolute right-3.5 bottom-3.5 flex gap-2">

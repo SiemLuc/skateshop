@@ -96,4 +96,92 @@ document.addEventListener('alpine:init', () => {
 
         };
     });
+
+    /**
+     * A row of products that scrolls sideways: arrow buttons move it a few cards, a mouse can drag
+     * it (touch already swipes) and the arrows switch off at either end.
+     */
+    window.Alpine.data('rail', () => {
+        let drag = null;
+        let watcher = null;
+
+        return {
+            atStart: true,
+            atEnd: true,
+
+            init() {
+                this.edges();
+                // Livewire swaps the cards when the category changes; the ends have to follow.
+                watcher = new MutationObserver(() => this.edges());
+                watcher.observe(this.$refs.track, { childList: true });
+                window.addEventListener('resize', () => this.edges());
+            },
+
+            destroy() {
+                watcher?.disconnect();
+            },
+
+            edges() {
+                const t = this.$refs.track;
+                this.atStart = t.scrollLeft <= 2;
+                this.atEnd = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+            },
+
+            go(direction) {
+                const t = this.$refs.track;
+                t.scrollBy({ left: direction * t.clientWidth * 0.8, behavior: 'smooth' });
+            },
+
+            grab(e) {
+                if (e.pointerType !== 'mouse' || e.button !== 0) return;
+                drag = { x: e.clientX, left: this.$refs.track.scrollLeft, moved: false };
+            },
+
+            pull(e) {
+                if (!drag) return;
+                const dx = e.clientX - drag.x;
+                if (!drag.moved && Math.abs(dx) < 6) return;
+                drag.moved = true;
+                // Snapping fights the drag, so it is off until the mouse lets go.
+                this.$refs.track.style.scrollSnapType = 'none';
+                this.$refs.track.scrollLeft = drag.left - dx;
+            },
+
+            drop() {
+                if (!drag) return;
+                const moved = drag.moved;
+                drag = null;
+                this.$refs.track.style.scrollSnapType = '';
+                // A drag that ends on a card is not a click on it.
+                if (moved) window.addEventListener('click', (e) => e.preventDefault(), { capture: true, once: true });
+            },
+        };
+    });
+
+    /**
+     * The map in "Parken en spots". Leaflet is loaded with import() only here. The section keeps
+     * which spot is picked (spot); a click on a pin sends "spot-picked" up to change it.
+     */
+    window.Alpine.data('spotMap', (spots) => {
+        let pick = null;
+
+        return {
+            failed: false,
+
+            async init() {
+                try {
+                    const { spotMap } = await import('./spot-map.js');
+                    pick = spotMap(this.$refs.map, spots, (i) => this.$dispatch('spot-picked', i));
+                    pick(this.spot);
+                } catch (error) {
+                    console.warn(error);
+                    this.failed = true;
+                }
+            },
+
+            show(i) {
+                pick?.(i);
+            },
+        };
+    });
 });

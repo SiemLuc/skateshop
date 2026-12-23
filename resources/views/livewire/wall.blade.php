@@ -35,13 +35,30 @@
         @endif
     </div>
 
-    {{-- One row on the wooden wall; on a narrow screen you swipe through it. --}}
-    <div class="wall mt-8 grid auto-cols-[minmax(190px,1fr)] grid-flow-col gap-5 overflow-x-auto rounded-[28px] px-6 pt-9 pb-8 [scrollbar-width:none]">
-        @foreach ($this->products as $product)
-            <x-product-card :product="$product" :faded="! $this->fits($product)" :cut-out="$product->hasCutOutPhoto($this->current)"
-                            wire:key="product-{{ $product->id }}" />
-        @endforeach
+    {{-- One row on the wooden wall: swipe, drag with the mouse or use the arrows. --}}
+    <div x-data="rail" class="relative mt-8">
+        <div x-show="! (atStart && atEnd)" x-cloak class="mb-3 flex justify-end gap-2">
+            <button type="button" x-on:click="go(-1)" x-bind:disabled="atStart" aria-label="Vorige producten"
+                    class="grid size-11 place-items-center rounded-full border border-[#4a4944] text-chalk hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button type="button" x-on:click="go(1)" x-bind:disabled="atEnd" aria-label="Volgende producten"
+                    class="grid size-11 place-items-center rounded-full border border-[#4a4944] text-chalk hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30">
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div x-ref="track" x-on:scroll.passive="edges()"
+             x-on:pointerdown="grab($event)" x-on:pointermove.window="pull($event)" x-on:pointerup.window="drop()"
+             x-on:dragstart.prevent
+             class="wall grid snap-x snap-mandatory scroll-px-6 auto-cols-[minmax(190px,240px)] grid-flow-col justify-start gap-5 overflow-x-auto rounded-[28px] px-6 pt-9 pb-8 select-none [scrollbar-width:none] *:snap-start md:cursor-grab md:active:cursor-grabbing">
+            @foreach ($this->products as $product)
+                <x-product-card :product="$product" :faded="! $this->fits($product)" :cut-out="$product->hasCutOutPhoto($this->current)"
+                                wire:key="product-{{ $product->id }}" />
+            @endforeach
+        </div>
     </div>
+
 
     <div class="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
         <p aria-live="polite" class="text-[#b9b8ad]">{{ $this->hint }}</p>
@@ -52,4 +69,15 @@
             </a>
         @endif
     </div>
+
+    @if ($this->otherCategories->isNotEmpty())
+        <p class="mt-4 text-[#b9b8ad]">
+            Ook in de winkel:
+            @foreach ($this->otherCategories as $other)
+                <a href="{{ route('categories.show', $other) }}" wire:key="other-{{ $other->id }}"
+                   class="font-semibold text-chalk underline decoration-accent underline-offset-4 hover:text-accent">{{ $other->name }}</a>{{ $loop->last ? '.' : ',' }}
+            @endforeach
+        </p>
+    @endif
+
 </div>

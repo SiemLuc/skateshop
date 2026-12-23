@@ -21,8 +21,8 @@
                          class="block size-full object-contain drop-shadow-[0_12px_10px_rgba(0,0,0,0.65)]">
                 </div>
             @else
-                <div class="aspect-square w-full overflow-hidden rounded-[20px] shadow-[0_14px_24px_rgba(0,0,0,0.5)]">
-                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="block size-full object-cover">
+                <div class="aspect-square w-full overflow-hidden rounded-[20px] bg-white shadow-[0_14px_24px_rgba(0,0,0,0.5)]">
+                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="block size-full object-contain p-2">
                 </div>
             @endif
         @endif

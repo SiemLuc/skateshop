@@ -42,17 +42,15 @@
 
         <footer class="border-t-10 border-rail">
             <div class="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-x-16 gap-y-8 px-5 pt-11 pb-14 sm:px-10">
-                <div class="flex flex-wrap gap-4">
-                    @foreach (config('shop.sponsors') as $sponsor)
-                        <x-picture-slot class="h-16 w-35 rounded-xl bg-surface text-[15px]">{{ $sponsor }}</x-picture-slot>
+                <div class="flex flex-col font-semibold">
+                    @foreach (config('shop.socials') as $network => $url)
+                        <a href="{{ $url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 py-1.5">
+                            <x-social-icon :network="$network" class="size-5.5 flex-none" />
+                            {{ $network }}
+                        </a>
                     @endforeach
                 </div>
 
-                <div class="flex flex-col font-semibold">
-                    @foreach (config('shop.socials') as $network => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener" class="py-1.5">{{ $network }}</a>
-                    @endforeach
-                </div>
 
                 <address class="text-muted not-italic">
                     {{ config('shop.address') }}<br>

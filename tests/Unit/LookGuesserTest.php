@@ -24,6 +24,15 @@ class LookGuesserTest extends TestCase
         );
     }
 
+    public function test_a_bag_of_mixed_bolts_gets_all_its_colours(): void
+    {
+        $this->assertSame(
+            ['colors' => ['#2f9a45', '#e8c22a', '#c8202a', '#1b1b1c']],
+            LookGuesser::guess('bolts', 'Smucks Phillips Hardware Rasta 1 Inch'),
+        );
+        $this->assertCount(4, LookGuesser::guess('bolts', 'Acme multicolor hardware')['colors']);
+    }
+
     public function test_wheels_get_colour_and_shape(): void
     {
         $this->assertSame(['color' => '#f0eee4', 'wide' => true], LookGuesser::guess('wielen', 'Bones ATF Rough Riders Wheels White 80a'));

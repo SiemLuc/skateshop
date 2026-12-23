@@ -1,7 +1,9 @@
 {{-- Picking a spot only changes what is shown, so Alpine is enough: no server round trip. --}}
 @php($spots = config('shop.spots'))
 
-<section id="spots" class="mx-auto max-w-[1280px] px-5 sm:px-10" x-data="{ spot: 0 }">
+@php($mapped = collect($spots)->every(fn ($spot) => isset($spot['lat'], $spot['lng'])))
+
+<section id="spots" class="mx-auto max-w-[1280px] px-5 sm:px-10" x-data="{ spot: 0 }" x-on:spot-picked="spot = $event.detail">
     <div class="flex flex-wrap-reverse overflow-hidden rounded-[28px] bg-surface sm:rounded-[48px]">
         <div class="flex-[1_1_320px] px-6 py-8 sm:px-12 sm:py-14">
             <h2 class="font-display text-[clamp(32px,3.4vw,44px)] leading-[1.1]">Parken en spots</h2>
@@ -38,8 +40,14 @@
             </div>
         </div>
 
-        <div class="relative min-h-[clamp(280px,33vw,420px)] flex-[1.4_1_min(420px,100%)] bg-raised">
-            <svg viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice" role="img"
+        <div class="relative isolate min-h-[clamp(320px,36vw,460px)] flex-[1.4_1_min(420px,100%)] bg-raised"
+             @if ($mapped) x-data="spotMap(@js(collect($spots)->map(fn ($spot) => \Illuminate\Support\Arr::only($spot, ['label', 'name', 'lat', 'lng']))->all()))" x-effect="show(spot)" @endif>
+            {{-- The real map, zoomed so every spot fits. The sketch below stays when there is no map. --}}
+            @if ($mapped)
+                <div x-ref="map" x-show="! failed" class="absolute inset-0" role="region" aria-label="Kaart van {{ config('shop.city') }} met {{ count($spots) }} skateplekken"></div>
+            @endif
+            <svg @if ($mapped) x-show="failed" x-cloak @endif viewBox="0 0 700 460"
+ preserveAspectRatio="xMidYMid slice" role="img"
                  aria-label="Schets van {{ config('shop.city') }} met {{ count($spots) }} skateplekken" class="absolute inset-0 size-full">
                 <g fill="none" stroke="#3d3d37" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M288 -20 C262 90 262 210 292 310 C308 366 350 384 430 386 C540 388 640 376 720 352" stroke-width="16" />

@@ -34,7 +34,7 @@ $shop = [
         'Facebook' => '#facebook',
     ],
 
-    // Public skate spots, from the design. x and y are positions on the sketch map
+    // Public skate spots, from the design. lat and lng put them on the map (from OpenStreetMap). x and y are positions on the sketch map
     // (viewBox 0 0 700 460); side is where the label goes: start = right of the pin, end = left.
     'spots' => [
         [
@@ -43,6 +43,7 @@ $shop = [
             'kind' => 'Straatspot, buiten',
             'text' => 'Het plein bij het stadhuis, midden in het centrum.',
             'address' => 'Stadhuisplein 1, 5611 EM Eindhoven',
+            'lat' => 51.43515, 'lng' => 5.48047,
             'x' => 491, 'y' => 237, 'side' => 'start',
         ],
         [
@@ -51,6 +52,7 @@ $shop = [
             'kind' => 'Skatepark, binnen',
             'text' => 'Groot indoor skatepark op Strijp-S. Check hun site voor de openingstijden.',
             'address' => 'Ketelhuisplein 18, 5617 AE Eindhoven',
+            'lat' => 51.44797, 'lng' => 5.45652,
             'x' => 297, 'y' => 72, 'side' => 'start',
         ],
         [
@@ -59,6 +61,7 @@ $shop = [
             'kind' => 'Skatepark, buiten',
             'text' => 'Buitenpark in het Messiaenpark.',
             'address' => 'Kasteellaan 28, 5653 JT Eindhoven',
+            'lat' => 51.42363, 'lng' => 5.44476,
             'x' => 209, 'y' => 388, 'side' => 'start',
         ],
         [
@@ -67,6 +70,7 @@ $shop = [
             'kind' => 'Straatspot, buiten',
             'text' => 'Flatground in het centrum, vooral voor de late avond.',
             'address' => 'Piazza 1, 5611 AE Eindhoven',
+            'lat' => 51.4416, 'lng' => 5.4771,
             'x' => 464, 'y' => 153, 'side' => 'end',
         ],
     ],
@@ -122,8 +126,6 @@ $shop = [
         ],
     ],
 
-    'sponsors' => ['Sponsor', 'Sponsor', 'Partner'],
-
     /*
      * Stickers to put on the board in the builder. Each has a name, its width on the board in cm
      * and one file in storage/app/public/shop/stickers, or a file per colour:
@@ -137,6 +139,11 @@ $shop = [
      */
     'looks' => [],
 
+    /*
+     * The categories on "Net aan de muur", in their usual order. The wall shows what is new in
+     * board parts and clothes; small stuff like wax and tools is in the shop.
+     */
+    'wall' => ['decks', 'complete', 'trucks', 'wielen', 'lagers', 'bolts', 'griptape', 'kleding', 'schoenen'],
 
     // php artisan catalog:import reads the product list of the shop's current website.
     // The URL lives in .env; the result goes to a file outside git, with the photos in

@@ -354,9 +354,13 @@ class Board3D {
     this.fitGrip();
 
     const bolt = c.bolt || { id: 'zwart', color: '#1b1b1c' };
-    this.part('bolts', bolt.id + W, () => { const g = new T.Group(), hg = lathe([[-.0008, 0], [-.0008, .0023], [.0004, .0046], [.0011, .0046], [.0014, .0041], [.0014, 0]], 32), sg = cyl(.0022, .026, 16), kg = cyl(.0016, .0004, 6, .00005);
+    this.part('bolts', bolt.id + W + (bolt.colors || []).join(), () => { const g = new T.Group(), hg = lathe([[-.0008, 0], [-.0008, .0023], [.0004, .0046], [.0011, .0046], [.0014, .0041], [.0014, 0]], 32), sg = cyl(.0022, .026, 16), kg = cyl(.0016, .0004, 6, .00005);
       const hm = bolt.shiny ? phys({ color: bolt.color, metalness: .55, roughness: .25, clearcoat: .6 }) : paint(bolt.color), sm = metal(bolt.shaft || '#35363a', .3), km = phys({ color: '#050505', roughness: .8 });
-      [-1, 1].forEach((s) => [-1, 1].forEach((a) => [-1, 1].forEach((b) => { const x = a * .0206, y = s * .18 + b * .0268, z = height(y, x, W) + TH + .0012; put(g, hg, hm, [x, y, z], -PI / 2); put(g, kg, km, [x, y, z + .00135], -PI / 2); put(g, sg, sm, [x, y, z - .0135], PI / 2); }))); return [tag(g, 0, 0, .085)]; });
+      /* colors: a bag with bolts in several colours (like rasta): each truck gets one of each, head and shaft alike */
+      const mix = bolt.colors?.length ? bolt.colors.map((c) => paint(c)) : null;
+      [-1, 1].forEach((s) => [-1, 1].forEach((a) => [-1, 1].forEach((b) => { const x = a * .0206, y = s * .18 + b * .0268, z = height(y, x, W) + TH + .0012, own = mix && mix[((a > 0) * 2 + (b > 0) + (s > 0)) % mix.length];
+        put(g, hg, own || hm, [x, y, z], -PI / 2); put(g, kg, km, [x, y, z + .00135], -PI / 2); put(g, sg, own || sm, [x, y, z - .0135], PI / 2); }))); return [tag(g, 0, 0, .085)]; });
+
     /* Colours that only the photo tells: mostly grey and light is silver, mostly grey and dark is black. */
     const k = { ...c.truck, bushing: c.truck.bushingColor }, tt = this.photo(c.truck.photo, tone), bt = this.photo(c.truck.bushingPhoto, tone);
     if (tt) Object.assign(k, tt.grey > .75 && tt.light > .38 ? { silver: true, shiny: k.shiny || tt.light > .6 } : { silver: false, color: tt.grey > .75 || !tt.color ? '#1d1d1e' : tt.color });
